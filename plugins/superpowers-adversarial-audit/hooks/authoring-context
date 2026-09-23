@@ -1,0 +1,75 @@
+#!/bin/sh
+# Typed commands and compaction have native matchers. PostToolUse matches the
+# tool name, so read the Skill call's qualified name from tool_input.skill.
+trap 'exit 0' EXIT
+LC_ALL=C
+export LC_ALL
+
+[ -n "${CLAUDE_PLUGIN_ROOT:-}" ] || exit 0
+event=$1
+skill=$2
+if [ "$event" = PostToolUse ]; then
+  # Track quoted strings and object/array nesting: a same-named key in
+  # tool_response, a nested object, or an argument string is not the skill.
+  skill=$(awk '
+    { json = json " " $0 }
+    END {
+      count = split(json, parts, "\"")
+      for (p = 1; p <= count; p++) {
+        if (inside) {
+          text = text parts[p]
+          if (parts[p] ~ /(^|[^\\])(\\\\)*\\$/) { text = text "\""; continue }
+          inside = 0
+          if (container[depth] == "{" && (previous == "{" || previous == ",")) {
+            key[depth] = text
+            previous = "key"
+            continue
+          }
+          if (depth == 2 && container[depth] == "{" && previous == ":" &&
+              key[1] == "tool_input" && key[2] == "skill") {
+            if (text == "superpowers:brainstorming") print "brainstorming"
+            if (text == "superpowers:writing-plans") print "writing-plans"
+            exit
+          }
+          previous = "value"
+          continue
+        }
+        for (i = 1; i <= length(parts[p]); i++) {
+          c = substr(parts[p], i, 1)
+          if (c == "{" || c == "[") { container[++depth] = c; key[depth] = ""; previous = c }
+          else if (c == "}" || c == "]") { depth--; previous = "value" }
+          else if (c == ":" || c == ",") previous = c
+          else if (c !~ /[ \t\r]/) previous = "value"
+        }
+        inside = 1; text = ""
+      }
+    }')
+fi
+
+case "$event:$skill" in
+  PostToolUse:brainstorming | PostToolUse:writing-plans | \
+  UserPromptExpansion:brainstorming | UserPromptExpansion:writing-plans | \
+  SessionStart:compact) ;;
+  *) exit 0 ;;
+esac
+
+asset=$CLAUDE_PLUGIN_ROOT/hooks/$skill.md
+[ -r "$asset" ] || exit 0
+
+# Terminate the last line to preserve a final newline through awk. Bound
+# decoded UTF-8 bytes before JSON escaping, as in the base audit hook.
+{ cat "$asset"; printf '\n'; } | awk -v event="$event" '
+  { context = context (NR > 1 ? "\n" : "") $0 }
+  END {
+    if (length(context) > 10000)
+      context = "## Audit context unavailable\n\nThe superpowers-adversarial-audit hook context exceeds its 10,000-byte delivery budget. Request a corrected plugin before continuing the affected automatic audit stages. Reload the authoring skill after correction."
+    if (context == "") exit
+    for (i = 1; i < 32; i++) control[sprintf("%c", i)] = sprintf("\\u%04x", i)
+    for (i = 1; i <= length(context); i++) {
+      c = substr(context, i, 1)
+      if (c == "\\" || c == "\"") escaped = escaped "\\" c
+      else if (c in control) escaped = escaped control[c]
+      else escaped = escaped c
+    }
+    printf "{\"hookSpecificOutput\":{\"hookEventName\":\"%s\",\"additionalContext\":\"%s\"}}\n", event, escaped
+  }'

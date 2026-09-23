@@ -1,0 +1,20 @@
+{
+  "name": "adversarial-audit",
+  "description": "Writer-led independent audits and automatic review stages for Superpowers.",
+  "owner": { "name": "Artem Vorotnikov" },
+  "allowCrossMarketplaceDependenciesOn": ["claude-plugins-official"],
+  "plugins": [
+    {
+      "name": "adversarial-audit",
+      "source": "./",
+      "version": "1.0.0",
+      "description": "Writer-led independent audits of specifications, implementation plans, and saved questions."
+    },
+    {
+      "name": "superpowers-adversarial-audit",
+      "source": "./plugins/superpowers-adversarial-audit",
+      "version": "1.0.0",
+      "description": "Automatic Adversarial Audit stages for Superpowers brainstorming and writing-plans."
+    }
+  ]
+}

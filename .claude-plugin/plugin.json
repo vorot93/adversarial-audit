@@ -1,0 +1,31 @@
+{
+  "name": "adversarial-audit",
+  "version": "1.0.0",
+  "description": "Writer-led independent audits of specifications, implementation plans, and saved questions.",
+  "author": { "name": "Artem Vorotnikov" },
+  "homepage": "https://github.com/vorot93/adversarial-audit",
+  "repository": "https://github.com/vorot93/adversarial-audit",
+  "license": "Apache-2.0",
+  "keywords": ["audit", "review", "specification", "plan", "question"],
+  "userConfig": {
+    "reviewers": {
+      "type": "string",
+      "multiple": true,
+      "title": "Reviewers",
+      "description": "Reviewer chains, one entry per member, as writer-provider/model=reviewer-provider/model[#variant]. Repeat a writer to add the next reviewer in order."
+    },
+    "maxRounds": {
+      "type": "number",
+      "min": 1,
+      "max": 9007199254740991,
+      "default": 5,
+      "title": "Maximum audit rounds",
+      "description": "Positive integer limiting the audit rounds per reviewer on each target."
+    },
+    "artifactDirectory": {
+      "type": "string",
+      "title": "Artifact directory",
+      "description": "Directory for audit artifacts, as a path relative to the project root."
+    }
+  }
+}

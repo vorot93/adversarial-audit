@@ -1,0 +1,10 @@
+{
+  "name": "superpowers-adversarial-audit",
+  "version": "1.0.0",
+  "description": "Automatic Adversarial Audit stages for Superpowers brainstorming and writing-plans.",
+  "author": { "name": "Artem Vorotnikov" },
+  "homepage": "https://github.com/vorot93/adversarial-audit",
+  "repository": "https://github.com/vorot93/adversarial-audit",
+  "license": "Apache-2.0",
+  "dependencies": ["adversarial-audit", "superpowers@claude-plugins-official"]
+}
