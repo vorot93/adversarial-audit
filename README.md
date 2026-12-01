@@ -18,10 +18,11 @@ exemptions; choices actually presented during active brainstorming still need re
 The first-message short-design shortcut saves and reviews the design before asking
 for approval; its combined approach/design presentation also receives question review.
 
-The existing writer discusses findings with each auditor, verifies claims, and
-saves a Markdown report. When revisions are authorized, the writer applies justified
-corrections and brings material design changes to the human. Auditor approval does
-not replace human document approval.
+The model driving the audit verifies each auditor's findings and recommendations
+independently and writes the final report. Auditors flag issues and suggest
+remedies. When revisions are authorized, that same model authors the corrections
+it judges justified and brings material design changes to the human. Auditor
+approval does not replace human document approval.
 
 ## Installation
 
@@ -204,8 +205,9 @@ Every chain member must differ in **both provider and model family/class** from
 every known drafting contributor and the current writer; members may share a vendor
 with each other. Variants, aliases, or gateways
 serving the same underlying vendor/family do not establish independence. Unknown
-authorship or lineage requires clarification, and a writer-model switch triggers
-a new independence check.
+authorship or lineage requires clarification. A writer-model switch pauses the
+active audit until the original driving model is restored. Assigning a different
+writer requires an explicit handoff and a separate audit.
 
 The writer looks up the chain for the latest drafting model, or for the current
 writer if no model drafted the target. Without a reviewer mapping or explicit

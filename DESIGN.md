@@ -4,12 +4,13 @@
 
 Adversarial Audit supplies the shared skill, `/audit`, and host dispatch.
 Superpowers Adversarial Audit supplies the optional Superpowers adaptations.
-The existing writer owns the conversation: it retains authoring context, evaluates
-findings, edits documents, consults the human, and publishes the report. It verifies
-reviewer claims against primary evidence, including the human's actual answers,
-because the review context it wrote for the auditor can carry its own mistakes. It
-accepts only supported findings; the shared outcome table classifies a disagreement
-that remains, rather than the writer conceding it. The hosts own everything else:
+The original driving model retains authoring context and owns the final assessment
+and all audit-driven revisions. Reviewers surface potential defects and recommend
+remedies. The writer checks those against primary evidence, including the human's
+actual answers, because the context it supplied can carry its own mistakes.
+Accepting a defect does not require accepting the reviewer's recommendation. The
+writer formulates justified changes itself; the outcome table records blocking
+disagreements that remain. The hosts provide the execution and delivery:
 
 - In OpenCode, OpenCode owns subagent execution, permissions, session continuation,
   interruption, and completion notices. The writer retains the pending round and
@@ -127,10 +128,10 @@ last effective member approved and every earlier non-approving member ended with
 only accepted, applied fixes; an earlier Unresolved dispute prevents it, because
 later members never saw that dispute. Each approval covers the version that member
 reviewed, and handoff compares against the baseline: the version last reviewed by
-the latest member that reviewed anything. Wording a member suggests does not make it
-a drafting contributor for later members of the same chain, only for later audits.
-The chain, like other audit state, is writer-owned conversation context, not plugin
-state.
+the latest member that reviewed anything. Review advice is distinct from
+authorship. Actual drafting contributions that predate or occur outside the
+audit count when checking reviewer independence. The chain, like other audit
+state, is writer-owned conversation context, not plugin state.
 
 ## Two validators, one vector set
 

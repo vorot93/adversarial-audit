@@ -104,7 +104,6 @@ for (const [name, reviewers] of [
     expect(text).toContain('The auditor must use both a different provider and a different model family/class\nfrom every known drafting contributor and the current discussing writer.');
     expect(text).toContain('Routing the same underlying vendor/family through another gateway does not establish\nindependence.');
     expect(text).toContain('If provider or family lineage is uncertain, ask the human to clarify before\ndispatch; do not infer independence from different catalog IDs.');
-    expect(text).toContain('If the writer changes models, recheck both provider and model-family independence\nagainst every known contributor and the new current writer before continuing.');
     expect(text).toContain('A user-requested candidate still has to satisfy both independence checks.');
     for (const [author, candidate] of Object.entries(reviewers)) {
       expect(text).toContain(`"${author}": [\n          "${candidate}"\n        ]`);
@@ -117,8 +116,8 @@ test('shared intake accepts confirmed conversational inputs and discloses actual
   const text = renderAuditSkill(body, dispatch, parseOptions({}));
   expect(text).toContain('confirmed conversational intent, decisions, and human answers');
   expect(text).toContain('a separate brief file is not required.');
-  expect(text).toContain('Question-only review is not automatically drafting.');
-  expect(text).toContain('Disclose substantive drafting contributions regardless of the agent\'s role label.');
+  expect(text).toContain('Identify substantive drafting contributions regardless of the agent\'s role label');
+  expect(flat(text)).toContain('If material written by another model is already part of the target, count that model as a contributor.');
   expect(text).toContain('from every known drafting contributor and the current discussing writer.');
 });
 
@@ -135,12 +134,11 @@ test('shared skill defines the sequential reviewer chain', async () => {
     'A Failed member pauses the chain for human direction; it never advances automatically.',
     'A chain is cleanly approved when the last effective-chain member approved, and every earlier effective-chain member that did not approve ended Changes Required with only accepted fixes that were applied before the next member reviewed the target.',
     'The handoff baseline is the version last reviewed by the latest effective-chain member that reviewed any version.',
-    'Adopting wording a chain member suggested does not make it a drafting contributor for later members of the same chain.',
     "Do not search the artifact directory's `audits/` tree. Only read a file there if it is explicitly named as the target.",
     'Round: current / maxRounds for this reviewer on this target.',
-    "Recovery must establish the resolved chain, the current member with its session, model, round count, and unresolved findings, and completed members' outcomes with the versions they reviewed; ask when any of these are missing.",
+    "Recovery must establish the original driving model, the resolved chain, the current member with its session, model, round count, and unresolved findings, and completed members' outcomes with the versions they reviewed; ask when any of these are missing.",
     "A paused parent retains its resolved chain, its current member's session, model, round count, and unresolved findings, and completed members' outcomes with versions.",
-    'If a model sharing the provider or family of the current or a remaining member has already drafted a correction, explain the lost independence and follow the Failed rule for that member; completed members\' outcomes stand.',
+    'If an outside edit or a previously unknown drafting contribution compromises a current or remaining member\'s independence, explain the collision and follow the Failed rule for that member.',
     'Reviewers: in order, each with model, session, rounds used/limit, outcome, and last reviewed version',
   ]) expect(text).toContain(anchor);
   expect(text).not.toContain('earlier audit reports out of the review');
@@ -155,9 +153,14 @@ test('shared skill keeps the writer responsible for findings', async () => {
     'Accept or dispute each with evidence.',
     'Accept a finding only when the evidence supports it.',
     "Never concede a finding the writer still disputes, or change a question's choices contrary to confirmed constraints.",
-    'When revising, apply justified in-scope corrections using ordinary writer tools; self-check them without restarting authoring.',
     'When revising, apply accepted fixes from an exhausting round before starting the next member,',
-    'When revising, the writer still evaluates and applies every correction.',
+    'When revising, evaluate each recommendation independently; agreeing that a problem exists does not mean agreeing with the proposed remedy.',
+    'The same driving model formulates, applies, and self-checks each justified in-scope correction.',
+    'Do not delegate writing or copy replacement text or patches from an auditor.',
+    'Leave authorship to the writer: do not draft replacement wording, patches, ready-to-present choices, or revised deliverables, and do not edit the target.',
+    'Keep the review read-only and leave the drafting of any further changes to the writer.',
+    'If the session switches to a different writer model, pause the active audit and ask to restore the original driving model.',
+    'Preserve the chain and round counts; do not continue it or write revisions under a different model.',
     '| Approved | The member accepted the version at its last round and the writer has no remaining blocking objection. |',
   ]) expect(text).toContain(anchor);
 });

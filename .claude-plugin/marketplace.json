@@ -7,7 +7,7 @@
     {
       "name": "adversarial-audit",
       "source": "./",
-      "version": "1.1.0",
+      "version": "1.1.1",
       "description": "Writer-led cross-model review to find blind spots in work, claims, and reasoning."
     },
     {

@@ -6,11 +6,12 @@ user-invocable: false
 # Adversarial Audit
 
 Use independent models to challenge the target's claims, assumptions, reasoning and
-coverage. The existing session leads: it gives each auditor the relevant context,
-checks findings against evidence, and follows up on substantive disagreements.
-The target can be anything the writer and auditors can inspect, including work in
-the current conversation. Read the host dispatch reference and configuration before
-auditor dispatch.
+coverage. The model driving the audit in the existing session is the writer. It
+owns the final assessment and authors every revision made through the audit.
+Auditors flag potential issues and suggest remedies; they do not draft or apply
+changes. The target can be anything the writer and auditors can inspect,
+including work in the current conversation. Read the host dispatch reference and
+configuration before auditor dispatch.
 
 ## Scope and special cases
 
@@ -85,22 +86,18 @@ Ask before dispatch if essential context or authorship of imported work is uncle
 after inspecting what is available. Authorship here concerns the target and its
 substantive drafting contributions, rather than everyone who produced its sources.
 
-Question-only review is not automatically drafting.
-Disclose substantive drafting contributions regardless of the agent's role label.
-Include any reviewer who substantively drafted choices, even in an enclosing audit.
-Adopting wording a chain member suggested does not make it a drafting contributor
-for later members of the same chain. When revising, the writer still evaluates
-and applies every correction. In any later audit, including a fresh chain for the
-same target, substantial adopted wording counts as drafting, and a reviewer who
-substantively drafted choices in an enclosing or child audit counts as a
-contributor there. A plan audit's contributors remain the plan's drafters.
+Identify substantive drafting contributions regardless of the agent's role label,
+including contributions to choices in a question. Flagging an issue or
+recommending what to address is not drafting. If material written by another model
+is already part of the target, count that model as a contributor. A plan audit's
+contributors remain the plan's drafters.
 
-Identify the current writer's provider and model as the host dispatch reference
-describes; this does not establish earlier authorship. Look up the latest known drafting
-model's provider/model, without its variant, in `reviewers`. If the target has no
-model drafter, such as human-authored work or an observed result, use the current
-writer's key. The `reviewers` value for that key is an ordered reviewer chain; a
-chain of one is an ordinary single-auditor audit.
+Identify and record the driving writer's provider and model as the host dispatch
+reference describes; this does not establish earlier authorship. Look up the
+latest known drafting model's provider/model, without its variant, in `reviewers`.
+If the target has no model drafter, such as human-authored work or an observed
+result, use the writer's key. The `reviewers` value for that key is an ordered
+reviewer chain; a chain of one is an ordinary single-auditor audit.
 
 The auditor must use both a different provider and a different model family/class
 from every known drafting contributor and the current discussing writer.
@@ -181,7 +178,7 @@ its chain label or any sign that earlier versions were reviewed.
 
 A tool or model failure (including undelivered or ambiguous delivery that the host
 dispatch reference sends to the human), an unavailable member, or an independence
-or lineage problem found mid-turn or after a writer switch fails a member.
+or lineage problem found mid-turn fails a member.
 A Failed member pauses the chain for human direction; it never advances automatically.
 The pause itself is not an outcome; the human's direction decides what follows:
 
@@ -248,14 +245,18 @@ evidence supports it. Never concede a finding the writer still disputes, or chan
 a question's choices contrary to confirmed constraints. Keep stable finding IDs and
 distinguish blocking defects from advisory suggestions; advisories alone do not
 prevent approval. Distinguish known execution context from human-supplied
-authorship. A subagent writer continues its existing authoring session where native
-continuation is available. Make any writer takeover explicit.
+authorship. If the writer is itself a subagent, resume that existing authoring
+session where native continuation is available.
 
-When revising, apply justified in-scope corrections using ordinary writer tools;
-self-check them without restarting authoring. Ask the human before changing a
-material requirement, architecture, or agreed trade-off and relay the actual
-answer, including through a parent when the writer is a subagent. A plan's material spec amendment
-must be reflected in the governing document before the dependent plan is accepted.
+When revising, evaluate each recommendation independently; agreeing that a
+problem exists does not mean agreeing with the proposed remedy. The same driving
+model formulates, applies, and self-checks each justified in-scope correction.
+Do not delegate writing or copy replacement text or patches from an auditor.
+If an auditor supplies a draft anyway, evaluate the underlying finding on its
+merits. Ask the human before changing a material requirement, architecture, or
+agreed trade-off, and relay the actual answer, including through a parent when the
+writer is a subagent. A plan's material spec amendment must be reflected in the
+governing document before the dependent plan is accepted.
 Supply relevant source context to cross-check human decisions while keeping the
 writer's full transcript private.
 
@@ -271,6 +272,7 @@ For a question: current complete presentation, selection behavior, and changed c
 Finding dispositions: each ID, evidence, corrections, and remaining disagreement.
 Human decisions: actual answers and relevant source context, when applicable.
 Read any new evidence, verify fixes if applicable, address rebuttals, and return your assessment.
+Keep the review read-only and leave the drafting of any further changes to the writer.
 ```
 
 ## Budget and interruption
@@ -296,20 +298,23 @@ version. Recovering an unchanged audited presentation adds no review; establish
 what was delivered before retrying interrupted presentation.
 
 After interruption or compaction, resume only when the available conversation
-establishes chain progress. Recovery must establish the resolved chain, the current
-member with its session, model, round count, and unresolved findings, and completed
-members' outcomes with the versions they reviewed; ask when any of these are missing.
+establishes chain progress. Recovery must establish the original driving model,
+the resolved chain, the current member with its session, model, round count, and
+unresolved findings, and completed members' outcomes with the versions they
+reviewed; ask when any of these are missing.
 Either role asks for missing context through ordinary continuation; avoid
 automatically repeating an ambiguously dispatched call. A completed audit stays
 completed; a new audit starts fresh.
-If the writer changes models, recheck both provider and model-family independence
-against every known contributor and the new current writer before continuing.
-This covers the current and every remaining member; a completed member's turn is never
-reopened, and only members reviewing after the switch review post-switch writing.
-A collision or uncertain lineage pauses for the human under the Failed rule. If a
-model sharing the provider or family of the current or a remaining member has
-already drafted a correction, explain the lost independence and follow the Failed
-rule for that member; completed members' outcomes stand.
+If the session switches to a different writer model, pause the active audit and
+ask to restore the original driving model. Preserve the chain and round counts;
+do not continue it or write revisions under a different model. If the human
+explicitly assigns a new writer, end this audit and apply the normal intake and
+independence checks to any separately authorized new audit, including all actual
+drafting contributors. Do not use a model switch to reset an exhausted budget.
+If an outside edit or a previously unknown drafting contribution compromises a
+current or remaining member's independence, explain the collision and follow the
+Failed rule for that member. Completed members' outcomes remain tied to the
+versions they reviewed.
 
 ## Completion and report
 
@@ -411,7 +416,9 @@ missing cases or counterevidence, and conclusions or priorities that do not foll
 For example, verify a code-review report against the relevant revision, tests, and
 available logs; check that each source covers what the report claims it covers.
 Distinguish what you verified, what you infer, and what you could not verify.
-Work read-only. Return findings; leave edits and report writing to the writer.
+Work read-only. Flag potential issues, show the evidence, and suggest remedies.
+Leave authorship to the writer: do not draft replacement wording, patches,
+ready-to-present choices, or revised deliverables, and do not edit the target.
 Do not delegate. Keep unrelated files and credentials out of the review.
 Do not search the artifact directory's `audits/` tree. Only read a file there if
 it is explicitly named as the target.
@@ -458,7 +465,7 @@ part of this workflow.
 # Audit: target title
 Target: identity, scope and description of the reviewed versions
 Governing spec: path, when applicable
-Writer: session and known writing model(s)
+Writer: driving model and session; other known drafting contributors
 Reviewers: in order, each with model, session, rounds used/limit, outcome, and last reviewed version
 1. model, session, used/limit, Approved / Changes Required / Unresolved / Failed /
    Cancelled / not completed / not run, version or none
@@ -478,8 +485,8 @@ this snapshot in the report so later edits to the working target cannot erase wh
 was reviewed.
 
 ## Result: reviewer 1, model
-Important findings, corrections, rebuttals, and outstanding issues from this reviewer,
-and any substantial wording adopted from it. Repeat for each reviewer.
+Important findings, recommendations, their evidence and dispositions, changes
+authored by the writer, and outstanding issues. Repeat for each reviewer.
 
 ## Human decisions
 Material decisions made during the audit, when applicable.
