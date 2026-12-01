@@ -1,12 +1,13 @@
 # Adversarial Audit
 
-Independent review of specifications, implementation plans, and saved questions in
-OpenCode and Claude Code. `adversarial-audit` provides `/audit` and the shared audit
-workflow. The optional `superpowers-adversarial-audit` plugin adds automatic stages
-to Superpowers **7.0.2** brainstorming and writing-plans. In both hosts, auditors
-run as OpenCode's `explore` agent on the models you choose, one after another.
+Find blind spots in work, claims, and reasoning through independent cross-model
+review in OpenCode and Claude Code. `adversarial-audit` provides `/audit` and the
+shared workflow. The optional `superpowers-adversarial-audit` plugin adds automatic
+stages to Superpowers **7.0.2** brainstorming and writing-plans. In both hosts,
+auditors run as OpenCode's `explore` agent on the models you choose, one after another.
 
-> Write → self-review → independent audit → human document review.
+For design and plan authoring: write → self-review → independent audit → human
+document review.
 
 With the add-on, short designs receive self-review, audit, and human approval
 without a builder check; full designs complete Superpowers' builder check first.
@@ -17,9 +18,10 @@ exemptions; choices actually presented during active brainstorming still need re
 The first-message short-design shortcut saves and reviews the design before asking
 for approval; its combined approach/design presentation also receives question review.
 
-The existing writer discusses findings with an auditor, verifies claims, applies
-justified corrections, and saves a Markdown report. Material design changes go to
-the human. Auditor approval does not replace human document approval.
+The existing writer discusses findings with each auditor, verifies claims, and
+saves a Markdown report. When revisions are authorized, the writer applies justified
+corrections and brings material design changes to the human. Auditor approval does
+not replace human document approval.
 
 ## Installation
 
@@ -83,7 +85,7 @@ Configure reviewers, the round limit, and the artifact directory with
 is `writer-provider/model=reviewer-provider/model[#variant]`. Repeat a writer to
 form an ordered reviewer chain: entries with the same writer run in entry order. The other options
 match the [Configuration](#configuration) table. Run
-`/audit path/to/spec-plan-or-question.md` as described under [Usage](#usage).
+`/audit <target>` as described under [Usage](#usage).
 
 #### Claude Code prerequisites
 
@@ -126,22 +128,30 @@ match the [Configuration](#configuration) table. Run
 
 ## Usage
 
-Run `/audit path/to/spec-plan-or-question.md` in the writer's session after self-review.
-Provide confirmed intent, governing decisions and human answers, and known drafting
-models; a brief file is optional. A plan also needs its approved specification.
-Missing inputs or an ambiguous path prompt clarification.
+Run `/audit <target>` or ask for an adversarial audit in the current session.
+Refer to a file, an artifact, or work already in the conversation. For example,
+`/audit path/to/code-review.md` checks the report's claims against the relevant
+code, tests, and logs, looks for omissions, and challenges unsupported priorities.
+The writer uses the available context and asks only for missing essentials. An
+ordinary audit does not require an approved spec or a separate target file.
+
+An audit assesses the target as-is unless you authorize revisions or an active
+authoring workflow calls for them. The writer returns verified findings,
+disagreements, and limits of the evidence. For an authoring handoff, finish
+applicable self-review first; a plan being handed off for approval also needs its
+approved specification.
 
 Each reviewer in the chain, in turn, starts a fresh blind `explore` auditor session
 (OpenCode's built-in read-only exploration agent; it cannot edit files or launch
 subagents, though read-only is still an instruction rather than a sandbox). It
-receives the current, already revised target but not earlier reviewers' findings.
+receives the current target but not earlier reviewers' findings.
 Follow-ups continue that reviewer's session and model, with its own `maxRounds`
-limit (default five calls). A reviewer's turn ends at approval or exhausted rounds,
-and the chain continues either way. The writer reports each reviewer's outcome with
-the version it reviewed, links the reviewed document and saved report, and asks for
-the human's decision.
-After handoff, direct human edits or changes they request receive self-review and
-a fresh audit.
+limit (default five calls). For an as-is audit, the chain advances once the writer
+has checked that reviewer's assessment, even if verified defects remain. When
+revising, the chain advances at approval or exhausted rounds. The writer reports
+each reviewer's outcome with the version it reviewed and links the saved report.
+When handing off a spec or plan, the writer also asks for the human's decision;
+subsequent human edits or changes they request receive self-review and a fresh audit.
 
 In OpenCode, the native subagent call starts a background round. Its acknowledgement
 identifies the auditor session. The writer resumes from OpenCode's completion notice
@@ -188,6 +198,8 @@ while a document or question audit is paused, with serialized calls and distinct
 sessions, budgets and reports. The writer retains every paused parent and resumes
 the immediate parent after obtaining your actual answer, then works outward.
 
+### Reviewer selection
+
 Every chain member must differ in **both provider and model family/class** from
 every known drafting contributor and the current writer; members may share a vendor
 with each other. Variants, aliases, or gateways
@@ -195,10 +207,12 @@ serving the same underlying vendor/family do not establish independence. Unknown
 authorship or lineage requires clarification, and a writer-model switch triggers
 a new independence check.
 
-Without a reviewer mapping or explicit human selection, the writer asks you for
-one or more reviewer models in order. It resolves availability from OpenCode's model catalog: native
-`opencode.models` in OpenCode, the `opencode models` command in Claude Code. A model
-named only in a document does not authorize its use.
+The writer looks up the chain for the latest drafting model, or for the current
+writer if no model drafted the target. Without a reviewer mapping or explicit
+human selection, the writer asks you for one or more reviewer models in order.
+It resolves availability from OpenCode's model catalog: native `opencode.models`
+in OpenCode, the `opencode models` command in Claude Code. A model named only in
+a document does not authorize its use.
 
 ## Configuration
 
@@ -225,7 +239,7 @@ placeholders; replace them with explicit choices from your OpenCode model catalo
 
 | Option | Default | Meaning |
 | --- | --- | --- |
-| `reviewers` | `{}` | User-selected reviewer chains keyed by drafting `provider/model`, without its variant. Each value is a reviewer string or a non-empty array of them, in chain order; the same reviewer string twice in one chain is rejected. Reviewers accept an optional `#variant`; model IDs may contain `/`, but entries cannot contain commas or `=`. Candidates must still satisfy independence and availability checks. |
+| `reviewers` | `{}` | User-selected reviewer chains keyed by `provider/model`, without its variant. Each value is a reviewer string or a non-empty array of them, in chain order; the same reviewer string twice in one chain is rejected. Reviewers accept an optional `#variant`; model IDs may contain `/`, but entries cannot contain commas or `=`. Candidates must still satisfy independence and availability checks. |
 | `maxRounds` | `5` | Integer from 1 to 9007199254740991 (JavaScript's maximum safe integer) per reviewer per target counting the initial auditor call and every explicit follow-up, including clarifications. Native retries and reading existing replies do not add rounds. |
 | `artifactDirectory` | Project convention | Nonempty path for audit artifacts. Relative paths resolve from the writer's project root; reports go in `audits/` beneath it. When omitted, the writer uses the project's `.superpowers` link or stated convention, asking when unclear. |
 
@@ -350,10 +364,10 @@ routine-offer and nested-question clarifications.
   `explore` sessions, the agent auditors use, started both by `opencode run` and
   by a native subagent call. These were probe sessions; this plugin was not loaded.
 
-**Live verification limit:** not exercised live are interactive native question UI,
-question batches and question chains, explicit question overrides, the
-Failed-member pause, the last member exhausting its budget, question status lines,
-report-save failure,
+**Live verification limit:** not exercised end to end are general as-is audits,
+interactive native question UI, question batches and question chains, explicit
+question overrides, the Failed-member pause, the last member exhausting its budget,
+question status lines, report-save failure,
 routine-offer exemptions, paused enclosing document or question audits,
 compaction recovery, and oversized-context recovery; a round expiring (exit 124 or
 142) under the shipped reference, though expiry, session export, and resend

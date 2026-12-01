@@ -10,7 +10,7 @@ import { promptRecorder } from './support/session.js';
 
 const auditID = 'adversarial-audit';
 const invocation: CommandInvocation = {
-  sessionID: 'ses_writer' as CommandInvocation['sessionID'], delivery: 'queue', prompt: { text: 'plan.md' },
+  sessionID: 'ses_writer' as CommandInvocation['sessionID'], delivery: 'queue', prompt: { text: 'the assessment above' },
 };
 
 async function loaded(host = registry(), options = {}, automatic = true) {
@@ -37,8 +37,8 @@ async function assertManual({ host, prompt }: Awaited<ReturnType<typeof loaded>>
   expect(prompt).toHaveBeenCalledTimes(1);
   expect(prompt.mock.calls[0]?.[0]).toEqual({
     sessionID: invocation.sessionID, delivery: 'queue',
-    text: 'plan.md\n\nLoad the native adversarial-audit skill and follow its workflow in this session. '
-      + 'The preceding command arguments identify the target; clarify missing or ambiguous input.',
+    text: 'the assessment above\n\nLoad the native adversarial-audit skill and follow its workflow in this session. '
+      + 'Use the command arguments and conversation to identify the audit target; clarify only if it remains unclear.',
   });
 }
 

@@ -56,7 +56,7 @@ test('/audit names the qualified shared skill', async () => {
   const { frontmatter, body } = await skill('skills/audit/SKILL.md');
   expect(frontmatter.name).toBe('audit');
   expect(frontmatter['disable-model-invocation']).toBe(true);
-  expect(frontmatter['argument-hint']).toBe('<path>');
+  expect(frontmatter['argument-hint']).toBe('<target>');
   for (const text of ['adversarial-audit:adversarial-audit', 'Skill tool', '$ARGUMENTS']) {
     expect(body).toContain(text);
   }

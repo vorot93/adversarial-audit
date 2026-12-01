@@ -1,7 +1,7 @@
 {
   "name": "adversarial-audit",
-  "version": "1.0.0",
-  "description": "Writer-led independent audits of specifications, implementation plans, and saved questions.",
+  "version": "1.1.0",
+  "description": "Writer-led cross-model review to find blind spots in work, claims, and reasoning.",
   "author": { "name": "Artem Vorotnikov" },
   "homepage": "https://github.com/vorot93/adversarial-audit",
   "repository": "https://github.com/vorot93/adversarial-audit",

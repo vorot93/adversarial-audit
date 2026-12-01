@@ -55,11 +55,16 @@ workflow, outcome rules, and auditor/report templates. Both `/audit` and the
 adapted authoring skills load it. Keeping the conversation rules in one place
 prevents manual and automatic audits from diverging.
 
-Specifications, plans and questions share one selection, independence, conversation,
-budget and outcome workflow, with target-specific required inputs and handoffs.
-Clean chain approval permits presenting a decision, not answering it or approving its
-design. Reports retain the exact presentation snapshot and review coverage, because
-a mutable working target alone cannot establish which version was reviewed.
+The general workflow takes any inspectable target, including work in the
+conversation. Selection, independent investigation, evidence-based disagreement
+and round budgets do not depend on the target's format. An as-is audit can finish
+with verified defects: follow-ups clarify evidence and resolve disagreements, and
+the writer synthesizes findings across the chain without requiring target edits
+or approval. Spec, plan and question handoffs add their own inputs and gates to
+that workflow. Clean chain approval permits presenting a decision, not answering
+it or approving its design. Question audit reports retain the exact presentation
+snapshot and review coverage, because a mutable working target alone cannot
+establish which version was reviewed.
 
 Every question owns its own chain with per-member budgets, even within a native batch. A question
 needed by a document or question audit may be reviewed while that audit is explicitly
@@ -110,7 +115,7 @@ may be ambiguous.
 
 One reviewer leaves defects that another model catches, so an audit runs an ordered
 chain of reviewers. The chain is forward-only and blind: each member gets a fresh
-session and the current, already revised target, never earlier members' findings or
+session and the current target, never earlier members' findings or
 reports, so agreement cannot be inherited and a dispute one member lost cannot
 silently bias the next. Fixes from a later member are not sent back; a fresh audit
 after changes is a new full chain. `maxRounds` bounds each member separately, and an

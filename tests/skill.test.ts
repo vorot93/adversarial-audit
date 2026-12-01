@@ -136,7 +136,7 @@ test('shared skill defines the sequential reviewer chain', async () => {
     'A chain is cleanly approved when the last effective-chain member approved, and every earlier effective-chain member that did not approve ended Changes Required with only accepted fixes that were applied before the next member reviewed the target.',
     'The handoff baseline is the version last reviewed by the latest effective-chain member that reviewed any version.',
     'Adopting wording a chain member suggested does not make it a drafting contributor for later members of the same chain.',
-    "Do not read anything under the artifact directory's `audits/` tree.",
+    "Do not search the artifact directory's `audits/` tree. Only read a file there if it is explicitly named as the target.",
     'Round: current / maxRounds for this reviewer on this target.',
     "Recovery must establish the resolved chain, the current member with its session, model, round count, and unresolved findings, and completed members' outcomes with the versions they reviewed; ask when any of these are missing.",
     "A paused parent retains its resolved chain, its current member's session, model, round count, and unresolved findings, and completed members' outcomes with versions.",
@@ -155,9 +155,9 @@ test('shared skill keeps the writer responsible for findings', async () => {
     'Accept or dispute each with evidence.',
     'Accept a finding only when the evidence supports it.',
     "Never concede a finding the writer still disputes, or change a question's choices contrary to confirmed constraints.",
-    'Apply justified in-scope corrections using ordinary writer tools; self-check them without restarting authoring.',
-    'If an exhausting round leaves justified findings the writer accepts, apply them before starting the next member,',
-    'The writer still evaluates and applies every correction.',
+    'When revising, apply justified in-scope corrections using ordinary writer tools; self-check them without restarting authoring.',
+    'When revising, apply accepted fixes from an exhausting round before starting the next member,',
+    'When revising, the writer still evaluates and applies every correction.',
     '| Approved | The member accepted the version at its last round and the writer has no remaining blocking objection. |',
   ]) expect(text).toContain(anchor);
 });
@@ -195,8 +195,19 @@ test('rejects a skill file without frontmatter, name, or description', () => {
   ]) expect(() => parseSkillFile(text)).toThrow();
 });
 
-test('description limits explicit requests to supported audit targets', async () => {
-  expect((await sharedSkill()).description).toContain('audit of a spec, plan, or question');
+test('the general audit finds blind spots without classifying the target or requiring a revision', async () => {
+  const { description, body } = await sharedSkill();
+  expect(description).toContain('find blind spots in work, claims, or reasoning');
+  const text = flat(body);
+  for (const anchor of [
+    'The target can be anything the writer and auditors can inspect, including work in the current conversation.',
+    'If the task is clear, proceed; do not ask permission to adapt the workflow or require a file, an approved spec, or a target category just to start.',
+    'when auditing a code-review report, verify its factual claims against the reviewed code and relevant tests or logs',
+    'Keep the target as-is unless the user authorizes revisions or an active authoring workflow calls for them.',
+    'Do not spend rounds seeking approval of an unchanged target with confirmed defects.',
+    'Synthesize verified findings and their consequences across all members',
+    'Deliver these findings even if changes are required.',
+  ]) expect(text).toContain(anchor);
 });
 
 test('renders a configuration error block for invalid options', () => {
@@ -206,7 +217,7 @@ test('renders a configuration error block for invalid options', () => {
 });
 
 test('keeps version labels writer-side', async () => {
-  expect(flat(await sharedBody())).toContain("Labels stay in the writer's conversation and report; a member's prompts identify the target by path and content without its chain label or any sign that earlier versions were reviewed.");
+  expect(flat(await sharedBody())).toContain("Labels stay in the writer's conversation and report; a member's prompts identify the target by its actual identity and contents without its chain label or any sign that earlier versions were reviewed.");
 });
 
 test('OpenCode dispatch starts a fresh session for each reviewer', async () => {

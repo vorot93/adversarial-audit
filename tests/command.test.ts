@@ -5,7 +5,7 @@ import { createAuditCommand } from '../src/command.js';
 import { promptRecorder } from './support/session.js';
 
 const suffix = '\n\nLoad the native adversarial-audit skill and follow its workflow in this session. '
-  + 'The preceding command arguments identify the target; clarify missing or ambiguous input.';
+  + 'Use the command arguments and conversation to identify the audit target; clarify only if it remains unclear.';
 const sessionID = 'ses_writer' as CommandInvocation['sessionID'];
 const prompts: CommandInvocation['prompt'][] = [
   { text: '' },

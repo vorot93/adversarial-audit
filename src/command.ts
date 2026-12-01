@@ -3,12 +3,12 @@ import type { CommandDefinition } from '@opencode/plugin/promise/command';
 import { AUDIT_SKILL_ID } from './skill.js';
 
 export const COMMAND_SUFFIX = `\n\nLoad the native ${AUDIT_SKILL_ID} skill and follow its workflow in this session. `
-  + 'The preceding command arguments identify the target; clarify missing or ambiguous input.';
+  + 'Use the command arguments and conversation to identify the audit target; clarify only if it remains unclear.';
 
 export function createAuditCommand(session: Pick<Plugin.Context['session'], 'prompt'>): CommandDefinition {
   return {
     name: 'audit',
-    description: 'Discuss and correct a spec, plan, or question with independent auditors',
+    description: 'Find blind spots in work, claims, or reasoning with independent auditors',
     async execute({ sessionID, prompt, delivery }) {
       // Appending keeps the native attachment mention offsets in the original text.
       await session.prompt({ ...prompt, sessionID, delivery, text: prompt.text + COMMAND_SUFFIX });

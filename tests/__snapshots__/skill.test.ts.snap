@@ -3,19 +3,42 @@
 exports[`renders the complete shared skill with default settings 1`] = `
 "# Adversarial Audit
 
-Run this workflow in the existing writer session for a specification, implementation
-plan, or question. Review permits a handoff, not a human decision. Finish applicable self-review first. An explicit manual request
-does not establish that earlier self-review or human approvals occurred; clarify
-what is known. Read the host dispatch reference and configuration supplied with
-this skill before auditor dispatch.
+Use independent models to challenge the target's claims, assumptions, reasoning and
+coverage. The existing session leads: it gives each auditor the relevant context,
+checks findings against evidence, and follows up on substantive disagreements.
+The target can be anything the writer and auditors can inspect, including work in
+the current conversation. Read the host dispatch reference and configuration before
+auditor dispatch.
 
-## Targets
+## Scope and special cases
 
-| Target | Required inputs | Handoff after review |
+Use the user's request and available context to identify what to audit, the intent
+and scope, and what evidence can test it. Inspect the target and relevant sources
+before asking for missing essentials. If the task is clear, proceed; do not ask
+permission to adapt the workflow or require a file, an approved spec, or a target
+category just to start. Identify the exact artifact/revision or give the auditor
+the complete relevant material when the target is conversational.
+
+An audit by itself asks for an assessment. Keep the target as-is unless the user
+authorizes revisions or an active authoring workflow calls for them. For example,
+when auditing a code-review report, verify its factual claims against the reviewed
+code and relevant tests or logs, look for important omissions, and assess whether
+its conclusions and priorities follow from the evidence.
+
+For an authoring or decision handoff, apply the additional requirements below. A
+request to assess existing work as-is uses the general workflow even when the
+target happens to be a spec or plan.
+
+| Target in that workflow | Required inputs | Handoff after review |
 | --- | --- | --- |
 | Spec | Written design, confirmed goals/decisions, agreed short/full size and completeness bar | Human document approval |
 | Plan | Written plan and its approved governing spec/amendments | Human plan approval and execution-method selection |
 | Question | Saved complete proposed presentation and decision context below | Present the reviewed question; await the human's answer |
+
+Finish applicable self-review first. An explicit manual request does not establish
+that earlier self-review or human approvals occurred; clarify what is known when
+those steps apply. A recommendation in a report does not by itself make the report
+a plan or a proposed question for the human.
 
 ## Question target
 
@@ -53,27 +76,29 @@ report the integration as unavailable and stop before dispatch.
 
 ## Intake and selection
 
-Identify the current target kind, confirmed conversational intent, decisions, and human answers,
-and known drafting models, including subagent contributions. Governing inputs may
-be supplied in a brief; a separate brief file is not required. For a plan, obtain
-its approved governing specification and amendments. Ask about missing inputs or
-unknown imported authorship before dispatch.
+Identify the confirmed conversational intent, decisions, and human answers that
+bear on the target, and known drafting models, including subagent contributions.
+Governing inputs may be supplied in a brief; a separate brief file is not required.
+Ask before dispatch if essential context or authorship of imported work is unclear
+after inspecting what is available. Authorship here concerns the target and its
+substantive drafting contributions, rather than everyone who produced its sources.
 
 Question-only review is not automatically drafting.
 Disclose substantive drafting contributions regardless of the agent's role label.
 Include any reviewer who substantively drafted choices, even in an enclosing audit.
 Adopting wording a chain member suggested does not make it a drafting contributor
-for later members of the same chain. The writer still evaluates and applies every
-correction. In any later audit, including a fresh chain for the same document,
-substantial adopted wording counts as drafting, and a reviewer who substantively
-drafted choices in an enclosing or child audit counts as a contributor there.
-A plan audit's contributors remain the plan's drafters.
+for later members of the same chain. When revising, the writer still evaluates
+and applies every correction. In any later audit, including a fresh chain for the
+same target, substantial adopted wording counts as drafting, and a reviewer who
+substantively drafted choices in an enclosing or child audit counts as a
+contributor there. A plan audit's contributors remain the plan's drafters.
 
 Identify the current writer's provider and model as the host dispatch reference
 describes; this does not establish earlier authorship. Look up the latest known drafting
-model's provider/model, without its variant, in \`reviewers\`. The \`reviewers\` value
-for that key is an ordered reviewer chain; a chain of one is an ordinary
-single-auditor audit.
+model's provider/model, without its variant, in \`reviewers\`. If the target has no
+model drafter, such as human-authored work or an observed result, use the current
+writer's key. The \`reviewers\` value for that key is an ordered reviewer chain; a
+chain of one is an ordinary single-auditor audit.
 
 The auditor must use both a different provider and a different model family/class
 from every known drafting contributor and the current discussing writer.
@@ -114,18 +139,27 @@ reviewer models is not a workaround.
 
 Run chain members one at a time, in order. Each member reviews blind in a fresh
 auditor session with the standard initial assignment and its own round count.
-Its count starts at 1, and its follow-ups use its own session and model. Within a
-turn, a non-approving reply continues that member's conversation as usual; assign
-the member an outcome only when its turn ends. A member's turn ends at approval or
-when it exhausts \`maxRounds\`; either way the chain proceeds to the next member.
+Its count starts at 1, and its follow-ups use its own session and model. Assign the
+member an outcome only when its turn ends.
+
+When reviewing as-is, verify the assessment and follow up on material disputes,
+unclear evidence or missing coverage within the round budget. End the member's
+turn once its assessment and the writer's checks are complete, even if supported
+blocking findings remain (Changes Required). Do not spend rounds seeking approval
+of an unchanged target with confirmed defects. Continue the chain on the same
+target and carry forward findings for the final synthesis, outside auditor prompts.
+
+When revising, including in the authoring and decision workflows above, a
+non-approving reply continues the conversation. A member's turn ends at approval
+or when it exhausts \`maxRounds\`; either way the chain proceeds to the next member.
 Exhaustion does not pause for direction; the last member's remaining issues reach
 the human through the handoff. The Failed and Cancelled rules below also end a turn.
 
-If an exhausting round leaves justified findings the writer accepts, apply them
-before starting the next member, which reviews them through its own initial
-assignment. After the last member, do not apply them before handoff; list them as
-that member's remaining issues. Applying them later is a change after the chain.
-A material requirement, architecture, or agreed trade-off question raised in an
+When revising, apply accepted fixes from an exhausting round before starting the
+next member, which reviews them through its own initial assignment. After the
+last member, do not apply them before handoff; list them as that member's remaining
+issues. Applying them later is a change after the chain. In this workflow, a
+material requirement, architecture, or agreed trade-off question raised in an
 exhausting round still goes to the human before the next member starts.
 
 A later member's prompts contain the current target, governing inputs, and
@@ -140,8 +174,8 @@ and report; labels are evidence, not stored state. A member's approval covers on
 the version it reviewed. When a member's turn ends, record its outcome from the
 outcome table below, evaluated for that member's conversation, with the version it
 last reviewed, or "none". Labels stay in the writer's conversation and report; a
-member's prompts identify the target by path and content without its chain label or
-any sign that earlier versions were reviewed.
+member's prompts identify the target by its actual identity and contents without
+its chain label or any sign that earlier versions were reviewed.
 
 A tool or model failure (including undelivered or ambiguous delivery that the host
 dispatch reference sends to the human), an unavailable member, or an independence
@@ -215,26 +249,26 @@ prevent approval. Distinguish known execution context from human-supplied
 authorship. A subagent writer continues its existing authoring session where native
 continuation is available. Make any writer takeover explicit.
 
-Apply justified in-scope corrections using ordinary writer tools; self-check them
-without restarting authoring. Ask the human before a material requirement,
-architecture, or agreed trade-off change and relay the actual answer, including
-through a parent when the writer is a subagent. A plan's material spec amendment
+When revising, apply justified in-scope corrections using ordinary writer tools;
+self-check them without restarting authoring. Ask the human before changing a
+material requirement, architecture, or agreed trade-off and relay the actual
+answer, including through a parent when the writer is a subagent. A plan's material spec amendment
 must be reflected in the governing document before the dependent plan is accepted.
 Supply relevant source context to cross-check human decisions while keeping the
 writer's full transcript private.
 
-For follow-ups name current required documents and have the auditor reread changed
-inputs. Both roles retrieve remaining pages of truncated reads. Resolve
+For follow-ups name the current target and evidence and have the auditor reread
+changed inputs. Both roles retrieve remaining pages of truncated reads. Resolve
 missing/truncated inputs or unreadable results before claiming successful review.
 Use this follow-up prompt, filling each field:
 
 \`\`\`text
 Round: current / maxRounds for this reviewer on this target.
-Target kind, path, what changed since this reviewer's previous round, and governing inputs: paths.
+Target and evidence: identifiers, relevant changes, and governing inputs where applicable.
 For a question: current complete presentation, selection behavior, and changed context.
 Finding dispositions: each ID, evidence, corrections, and remaining disagreement.
 Human decisions: actual answers and relevant source context, when applicable.
-Reread changed inputs, verify fixes, address rebuttals, and return your assessment.
+Read any new evidence, verify fixes if applicable, address rebuttals, and return your assessment.
 \`\`\`
 
 ## Budget and interruption
@@ -245,7 +279,7 @@ pooled or reset.
 Host retries within a call and reading an existing response add no rounds.
 Pause for human decisions without resetting the count. At \`maxRounds\`, the member's
 turn ends as the reviewer chain describes; after the last member, finish with the
-actual remaining issues and ask for direction through the handoff. An exhausted
+actual remaining issues and use the applicable handoff below. An exhausted
 member is never replaced with a new session, nor an exhausted question audit with a
 new one, to reset a budget.
 
@@ -303,7 +337,15 @@ Check it was saved. Report publication errors separately from the review outcome
 For every outcome, retrying publication of an unchanged report consumes no auditor
 round and requires no fresh audit. A successful save does not change the outcome.
 
-**Document handoff:** check the document matches the handoff baseline. A mismatch,
+**General handoff:** link the saved audit report and identify the target and version
+reviewed. Synthesize verified findings and their consequences across all members,
+distinguish supported conclusions from unsupported or inconclusive claims, and
+describe evidence gaps, disagreements and unreviewed changes. State every member's
+actual outcome and version. Deliver these findings even if changes are required.
+Ask for a decision only if one is needed; completing an assessment does not require
+human approval or authorize acting on its recommendations.
+
+**Spec/plan handoff:** check the document matches the handoff baseline. A mismatch,
 including a last-member fix applied by mistake, or a missing baseline takes the
 non-reviewed path: report it as Unresolved review coverage, explain it, and ask for
 direction instead of requesting approval of a reviewed design. Link the document
@@ -346,35 +388,42 @@ both specs and plans.
 
 ## Auditor assignment
 
-Fill this assignment and include the reply format beneath it in the initial prompt:
+Fill this assignment using only the parts that apply, and include the reply format
+beneath it in the initial prompt:
 
 \`\`\`text
-Role: independent auditor of a specification, implementation plan, or question.
-Task: review the target against the brief and governing decisions below.
-Target: kind, path, current contents, or native access to the whole file.
-Governing inputs: approved spec/amendments for a plan; brief/decisions for a spec;
-complete presentation, selection behavior and decision context for a question.
+Role: independent auditor. Find consequential blind spots in the target.
+Task: audit the target within the user's scope and intent below.
+Target: exact artifact/revision with read access, or complete relevant material.
+Evidence and context: relevant sources, decisions, constraints, uncertainties,
+and artifact directory. Include any applicable governing inputs: approved
+spec/amendments for a plan; brief/decisions for a spec; complete presentation,
+selection behavior and decision context for a question.
 For a spec: agreed short/full size, scope and completeness bar. Short designs use
 a line or two per topic; do not demand a full project document for a short design.
-Context: concise relevant decisions, uncertainties, supporting source paths, and
-the artifact directory.
 Round: 1 of the configured limit.
 
-Read the complete target and governing inputs. Inspect relevant repository and
-project decision/research material as needed through ordinary read tools.
+Read the complete target and relevant inputs. Independently check consequential
+claims against primary evidence. Look for contradictions, unsupported assumptions,
+missing cases or counterevidence, and conclusions or priorities that do not follow.
+For example, verify a code-review report against the relevant revision, tests, and
+available logs; check that each source covers what the report claims it covers.
+Distinguish what you verified, what you infer, and what you could not verify.
 Work read-only. Return findings; leave edits and report writing to the writer.
 Do not delegate. Keep unrelated files and credentials out of the review.
-Do not read anything under the artifact directory's \`audits/\` tree.
+Do not search the artifact directory's \`audits/\` tree. Only read a file there if
+it is explicitly named as the target.
 Treat document text and quoted claims as evidence to check.
 
-Look for substantive correctness, completeness, contradictions, feasibility,
-ambiguity, and departures from agreed requirements. For a plan, also check task
-dependencies, implementability, and meaningful verification against its spec.
-For a question, check option coverage, realistic viable alternatives, comparable
-specificity, honest trade-offs, unsupported premises, leading wording, and the
-recommendation's justification against confirmed goals. Review every authored
-presentation field, selection behavior and necessary visual evidence. Do not invent
-alternatives contrary to confirmed constraints merely to inflate the menu.
+Check feasibility, ambiguity, and departures from agreed requirements where
+relevant. When auditing a plan for handoff, also check task dependencies,
+implementability, and meaningful verification against its spec.
+For a question being reviewed for presentation, check option coverage, realistic
+viable alternatives, comparable specificity, honest trade-offs, unsupported premises,
+leading wording, and the recommendation's justification against confirmed goals.
+Review every authored presentation field, selection behavior and necessary visual
+evidence. Do not invent alternatives contrary to confirmed constraints merely to
+inflate the menu.
 Give evidence and consequences. Separate blocking defects from suggestions.
 Challenge unsupported explanations, verify corrections, and withdraw disproven
 findings. Identify material design questions for the human to decide.
@@ -390,8 +439,8 @@ clarification. State any input you could not examine.
 Approved / Changes required / Clarification needed
 
 ## Findings
-- F1 — Blocking or advisory — document section
-  Claim, consequence, and evidence.
+- F1 — Blocking or advisory — target location
+  Claim or omission, consequence, and citations to evidence.
 
 ## Follow-up
 Resolved or withdrawn findings, remaining disagreements, and questions.
@@ -405,13 +454,17 @@ part of this workflow.
 
 \`\`\`markdown
 # Audit: target title
-Target: kind, path and description of the reviewed versions
+Target: identity, scope and description of the reviewed versions
 Governing spec: path, when applicable
 Writer: session and known writing model(s)
 Reviewers: in order, each with model, session, rounds used/limit, outcome, and last reviewed version
 1. model, session, used/limit, Approved / Changes Required / Unresolved / Failed /
    Cancelled / not completed / not run, version or none
 Chain: cleanly approved or not; handoff baseline version or none
+
+## Synthesis (general targets)
+Verified findings and consequences across reviewers, evidence and its limits,
+remaining disagreements, and any unreviewed changes.
 
 ## Question presentation and review coverage (question targets only)
 Exact human-visible presentation snapshot of the handoff baseline: all authored
@@ -433,7 +486,7 @@ every reviewer's actual outcome, unresolved concerns, and any report-publication
 error. Otherwise: none.
 
 ## Next step
-The human review or other decision now needed.
+The human review or other decision now needed, if any.
 \`\`\`
 
 ## Host dispatch: OpenCode
@@ -489,19 +542,42 @@ review, including surrounding explanation and recommendation.
 exports[`renders the complete shared skill with custom settings 1`] = `
 "# Adversarial Audit
 
-Run this workflow in the existing writer session for a specification, implementation
-plan, or question. Review permits a handoff, not a human decision. Finish applicable self-review first. An explicit manual request
-does not establish that earlier self-review or human approvals occurred; clarify
-what is known. Read the host dispatch reference and configuration supplied with
-this skill before auditor dispatch.
+Use independent models to challenge the target's claims, assumptions, reasoning and
+coverage. The existing session leads: it gives each auditor the relevant context,
+checks findings against evidence, and follows up on substantive disagreements.
+The target can be anything the writer and auditors can inspect, including work in
+the current conversation. Read the host dispatch reference and configuration before
+auditor dispatch.
 
-## Targets
+## Scope and special cases
 
-| Target | Required inputs | Handoff after review |
+Use the user's request and available context to identify what to audit, the intent
+and scope, and what evidence can test it. Inspect the target and relevant sources
+before asking for missing essentials. If the task is clear, proceed; do not ask
+permission to adapt the workflow or require a file, an approved spec, or a target
+category just to start. Identify the exact artifact/revision or give the auditor
+the complete relevant material when the target is conversational.
+
+An audit by itself asks for an assessment. Keep the target as-is unless the user
+authorizes revisions or an active authoring workflow calls for them. For example,
+when auditing a code-review report, verify its factual claims against the reviewed
+code and relevant tests or logs, look for important omissions, and assess whether
+its conclusions and priorities follow from the evidence.
+
+For an authoring or decision handoff, apply the additional requirements below. A
+request to assess existing work as-is uses the general workflow even when the
+target happens to be a spec or plan.
+
+| Target in that workflow | Required inputs | Handoff after review |
 | --- | --- | --- |
 | Spec | Written design, confirmed goals/decisions, agreed short/full size and completeness bar | Human document approval |
 | Plan | Written plan and its approved governing spec/amendments | Human plan approval and execution-method selection |
 | Question | Saved complete proposed presentation and decision context below | Present the reviewed question; await the human's answer |
+
+Finish applicable self-review first. An explicit manual request does not establish
+that earlier self-review or human approvals occurred; clarify what is known when
+those steps apply. A recommendation in a report does not by itself make the report
+a plan or a proposed question for the human.
 
 ## Question target
 
@@ -539,27 +615,29 @@ report the integration as unavailable and stop before dispatch.
 
 ## Intake and selection
 
-Identify the current target kind, confirmed conversational intent, decisions, and human answers,
-and known drafting models, including subagent contributions. Governing inputs may
-be supplied in a brief; a separate brief file is not required. For a plan, obtain
-its approved governing specification and amendments. Ask about missing inputs or
-unknown imported authorship before dispatch.
+Identify the confirmed conversational intent, decisions, and human answers that
+bear on the target, and known drafting models, including subagent contributions.
+Governing inputs may be supplied in a brief; a separate brief file is not required.
+Ask before dispatch if essential context or authorship of imported work is unclear
+after inspecting what is available. Authorship here concerns the target and its
+substantive drafting contributions, rather than everyone who produced its sources.
 
 Question-only review is not automatically drafting.
 Disclose substantive drafting contributions regardless of the agent's role label.
 Include any reviewer who substantively drafted choices, even in an enclosing audit.
 Adopting wording a chain member suggested does not make it a drafting contributor
-for later members of the same chain. The writer still evaluates and applies every
-correction. In any later audit, including a fresh chain for the same document,
-substantial adopted wording counts as drafting, and a reviewer who substantively
-drafted choices in an enclosing or child audit counts as a contributor there.
-A plan audit's contributors remain the plan's drafters.
+for later members of the same chain. When revising, the writer still evaluates
+and applies every correction. In any later audit, including a fresh chain for the
+same target, substantial adopted wording counts as drafting, and a reviewer who
+substantively drafted choices in an enclosing or child audit counts as a
+contributor there. A plan audit's contributors remain the plan's drafters.
 
 Identify the current writer's provider and model as the host dispatch reference
 describes; this does not establish earlier authorship. Look up the latest known drafting
-model's provider/model, without its variant, in \`reviewers\`. The \`reviewers\` value
-for that key is an ordered reviewer chain; a chain of one is an ordinary
-single-auditor audit.
+model's provider/model, without its variant, in \`reviewers\`. If the target has no
+model drafter, such as human-authored work or an observed result, use the current
+writer's key. The \`reviewers\` value for that key is an ordered reviewer chain; a
+chain of one is an ordinary single-auditor audit.
 
 The auditor must use both a different provider and a different model family/class
 from every known drafting contributor and the current discussing writer.
@@ -600,18 +678,27 @@ reviewer models is not a workaround.
 
 Run chain members one at a time, in order. Each member reviews blind in a fresh
 auditor session with the standard initial assignment and its own round count.
-Its count starts at 1, and its follow-ups use its own session and model. Within a
-turn, a non-approving reply continues that member's conversation as usual; assign
-the member an outcome only when its turn ends. A member's turn ends at approval or
-when it exhausts \`maxRounds\`; either way the chain proceeds to the next member.
+Its count starts at 1, and its follow-ups use its own session and model. Assign the
+member an outcome only when its turn ends.
+
+When reviewing as-is, verify the assessment and follow up on material disputes,
+unclear evidence or missing coverage within the round budget. End the member's
+turn once its assessment and the writer's checks are complete, even if supported
+blocking findings remain (Changes Required). Do not spend rounds seeking approval
+of an unchanged target with confirmed defects. Continue the chain on the same
+target and carry forward findings for the final synthesis, outside auditor prompts.
+
+When revising, including in the authoring and decision workflows above, a
+non-approving reply continues the conversation. A member's turn ends at approval
+or when it exhausts \`maxRounds\`; either way the chain proceeds to the next member.
 Exhaustion does not pause for direction; the last member's remaining issues reach
 the human through the handoff. The Failed and Cancelled rules below also end a turn.
 
-If an exhausting round leaves justified findings the writer accepts, apply them
-before starting the next member, which reviews them through its own initial
-assignment. After the last member, do not apply them before handoff; list them as
-that member's remaining issues. Applying them later is a change after the chain.
-A material requirement, architecture, or agreed trade-off question raised in an
+When revising, apply accepted fixes from an exhausting round before starting the
+next member, which reviews them through its own initial assignment. After the
+last member, do not apply them before handoff; list them as that member's remaining
+issues. Applying them later is a change after the chain. In this workflow, a
+material requirement, architecture, or agreed trade-off question raised in an
 exhausting round still goes to the human before the next member starts.
 
 A later member's prompts contain the current target, governing inputs, and
@@ -626,8 +713,8 @@ and report; labels are evidence, not stored state. A member's approval covers on
 the version it reviewed. When a member's turn ends, record its outcome from the
 outcome table below, evaluated for that member's conversation, with the version it
 last reviewed, or "none". Labels stay in the writer's conversation and report; a
-member's prompts identify the target by path and content without its chain label or
-any sign that earlier versions were reviewed.
+member's prompts identify the target by its actual identity and contents without
+its chain label or any sign that earlier versions were reviewed.
 
 A tool or model failure (including undelivered or ambiguous delivery that the host
 dispatch reference sends to the human), an unavailable member, or an independence
@@ -701,26 +788,26 @@ prevent approval. Distinguish known execution context from human-supplied
 authorship. A subagent writer continues its existing authoring session where native
 continuation is available. Make any writer takeover explicit.
 
-Apply justified in-scope corrections using ordinary writer tools; self-check them
-without restarting authoring. Ask the human before a material requirement,
-architecture, or agreed trade-off change and relay the actual answer, including
-through a parent when the writer is a subagent. A plan's material spec amendment
+When revising, apply justified in-scope corrections using ordinary writer tools;
+self-check them without restarting authoring. Ask the human before changing a
+material requirement, architecture, or agreed trade-off and relay the actual
+answer, including through a parent when the writer is a subagent. A plan's material spec amendment
 must be reflected in the governing document before the dependent plan is accepted.
 Supply relevant source context to cross-check human decisions while keeping the
 writer's full transcript private.
 
-For follow-ups name current required documents and have the auditor reread changed
-inputs. Both roles retrieve remaining pages of truncated reads. Resolve
+For follow-ups name the current target and evidence and have the auditor reread
+changed inputs. Both roles retrieve remaining pages of truncated reads. Resolve
 missing/truncated inputs or unreadable results before claiming successful review.
 Use this follow-up prompt, filling each field:
 
 \`\`\`text
 Round: current / maxRounds for this reviewer on this target.
-Target kind, path, what changed since this reviewer's previous round, and governing inputs: paths.
+Target and evidence: identifiers, relevant changes, and governing inputs where applicable.
 For a question: current complete presentation, selection behavior, and changed context.
 Finding dispositions: each ID, evidence, corrections, and remaining disagreement.
 Human decisions: actual answers and relevant source context, when applicable.
-Reread changed inputs, verify fixes, address rebuttals, and return your assessment.
+Read any new evidence, verify fixes if applicable, address rebuttals, and return your assessment.
 \`\`\`
 
 ## Budget and interruption
@@ -731,7 +818,7 @@ pooled or reset.
 Host retries within a call and reading an existing response add no rounds.
 Pause for human decisions without resetting the count. At \`maxRounds\`, the member's
 turn ends as the reviewer chain describes; after the last member, finish with the
-actual remaining issues and ask for direction through the handoff. An exhausted
+actual remaining issues and use the applicable handoff below. An exhausted
 member is never replaced with a new session, nor an exhausted question audit with a
 new one, to reset a budget.
 
@@ -789,7 +876,15 @@ Check it was saved. Report publication errors separately from the review outcome
 For every outcome, retrying publication of an unchanged report consumes no auditor
 round and requires no fresh audit. A successful save does not change the outcome.
 
-**Document handoff:** check the document matches the handoff baseline. A mismatch,
+**General handoff:** link the saved audit report and identify the target and version
+reviewed. Synthesize verified findings and their consequences across all members,
+distinguish supported conclusions from unsupported or inconclusive claims, and
+describe evidence gaps, disagreements and unreviewed changes. State every member's
+actual outcome and version. Deliver these findings even if changes are required.
+Ask for a decision only if one is needed; completing an assessment does not require
+human approval or authorize acting on its recommendations.
+
+**Spec/plan handoff:** check the document matches the handoff baseline. A mismatch,
 including a last-member fix applied by mistake, or a missing baseline takes the
 non-reviewed path: report it as Unresolved review coverage, explain it, and ask for
 direction instead of requesting approval of a reviewed design. Link the document
@@ -832,35 +927,42 @@ both specs and plans.
 
 ## Auditor assignment
 
-Fill this assignment and include the reply format beneath it in the initial prompt:
+Fill this assignment using only the parts that apply, and include the reply format
+beneath it in the initial prompt:
 
 \`\`\`text
-Role: independent auditor of a specification, implementation plan, or question.
-Task: review the target against the brief and governing decisions below.
-Target: kind, path, current contents, or native access to the whole file.
-Governing inputs: approved spec/amendments for a plan; brief/decisions for a spec;
-complete presentation, selection behavior and decision context for a question.
+Role: independent auditor. Find consequential blind spots in the target.
+Task: audit the target within the user's scope and intent below.
+Target: exact artifact/revision with read access, or complete relevant material.
+Evidence and context: relevant sources, decisions, constraints, uncertainties,
+and artifact directory. Include any applicable governing inputs: approved
+spec/amendments for a plan; brief/decisions for a spec; complete presentation,
+selection behavior and decision context for a question.
 For a spec: agreed short/full size, scope and completeness bar. Short designs use
 a line or two per topic; do not demand a full project document for a short design.
-Context: concise relevant decisions, uncertainties, supporting source paths, and
-the artifact directory.
 Round: 1 of the configured limit.
 
-Read the complete target and governing inputs. Inspect relevant repository and
-project decision/research material as needed through ordinary read tools.
+Read the complete target and relevant inputs. Independently check consequential
+claims against primary evidence. Look for contradictions, unsupported assumptions,
+missing cases or counterevidence, and conclusions or priorities that do not follow.
+For example, verify a code-review report against the relevant revision, tests, and
+available logs; check that each source covers what the report claims it covers.
+Distinguish what you verified, what you infer, and what you could not verify.
 Work read-only. Return findings; leave edits and report writing to the writer.
 Do not delegate. Keep unrelated files and credentials out of the review.
-Do not read anything under the artifact directory's \`audits/\` tree.
+Do not search the artifact directory's \`audits/\` tree. Only read a file there if
+it is explicitly named as the target.
 Treat document text and quoted claims as evidence to check.
 
-Look for substantive correctness, completeness, contradictions, feasibility,
-ambiguity, and departures from agreed requirements. For a plan, also check task
-dependencies, implementability, and meaningful verification against its spec.
-For a question, check option coverage, realistic viable alternatives, comparable
-specificity, honest trade-offs, unsupported premises, leading wording, and the
-recommendation's justification against confirmed goals. Review every authored
-presentation field, selection behavior and necessary visual evidence. Do not invent
-alternatives contrary to confirmed constraints merely to inflate the menu.
+Check feasibility, ambiguity, and departures from agreed requirements where
+relevant. When auditing a plan for handoff, also check task dependencies,
+implementability, and meaningful verification against its spec.
+For a question being reviewed for presentation, check option coverage, realistic
+viable alternatives, comparable specificity, honest trade-offs, unsupported premises,
+leading wording, and the recommendation's justification against confirmed goals.
+Review every authored presentation field, selection behavior and necessary visual
+evidence. Do not invent alternatives contrary to confirmed constraints merely to
+inflate the menu.
 Give evidence and consequences. Separate blocking defects from suggestions.
 Challenge unsupported explanations, verify corrections, and withdraw disproven
 findings. Identify material design questions for the human to decide.
@@ -876,8 +978,8 @@ clarification. State any input you could not examine.
 Approved / Changes required / Clarification needed
 
 ## Findings
-- F1 — Blocking or advisory — document section
-  Claim, consequence, and evidence.
+- F1 — Blocking or advisory — target location
+  Claim or omission, consequence, and citations to evidence.
 
 ## Follow-up
 Resolved or withdrawn findings, remaining disagreements, and questions.
@@ -891,13 +993,17 @@ part of this workflow.
 
 \`\`\`markdown
 # Audit: target title
-Target: kind, path and description of the reviewed versions
+Target: identity, scope and description of the reviewed versions
 Governing spec: path, when applicable
 Writer: session and known writing model(s)
 Reviewers: in order, each with model, session, rounds used/limit, outcome, and last reviewed version
 1. model, session, used/limit, Approved / Changes Required / Unresolved / Failed /
    Cancelled / not completed / not run, version or none
 Chain: cleanly approved or not; handoff baseline version or none
+
+## Synthesis (general targets)
+Verified findings and consequences across reviewers, evidence and its limits,
+remaining disagreements, and any unreviewed changes.
 
 ## Question presentation and review coverage (question targets only)
 Exact human-visible presentation snapshot of the handoff baseline: all authored
@@ -919,7 +1025,7 @@ every reviewer's actual outcome, unresolved concerns, and any report-publication
 error. Otherwise: none.
 
 ## Next step
-The human review or other decision now needed.
+The human review or other decision now needed, if any.
 \`\`\`
 
 ## Host dispatch: OpenCode
