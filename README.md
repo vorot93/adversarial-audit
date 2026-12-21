@@ -24,7 +24,9 @@ sensible approach and nothing open, or propose a default alongside a question
 when you didn't request brainstorming. Both routes require a saved, self-reviewed
 and audited design, then question review of the entire presentation. Planning
 waits for your approval of that reviewed file. Answering the question alone
-doesn't approve it; a change to the design triggers renewed review.
+doesn't approve it; a change to the design triggers renewed review. If you
+haven't set a size, the writer labels the short format as provisional for
+review. You can override it.
 
 The model driving the audit verifies each auditor's findings and recommendations
 independently and writes the final report. Auditors flag issues and suggest
@@ -56,7 +58,8 @@ OpenCode does not activate plugin dependencies automatically. The `::path:` targ
 selects the second package from this same Git repository. The packages load TypeScript
 directly through OpenCode's Bun runtime; installation requires no compilation.
 Add-on **2.0.0** replaces support for 7.0.2. Update the Superpowers pin and
-the add-on together.
+both audit plugins together: the first-reply workflow uses the provisional
+review instructions in `adversarial-audit` **1.1.2**.
 
 For a local checkout, run `bun install --production` at the repository root.
 Configure its absolute directory for the base and its

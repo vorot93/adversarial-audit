@@ -9,13 +9,17 @@ where they differ, the amendment governs.
 
 Both short and full written designs receive the document stages below. A quick,
 clear task, a human partner who chose to skip the questions, and an authorized
-throwaway spike retain upstream document-stage exemptions. Standalone one-file
+throwaway spike retain upstream document-stage exemptions. New standalone one-file
 tools with obvious defaults, changes shown whole, and explicit opt-outs require
 no design document or plan. Still wait for approval of the exact change shown
 whole. Menus actually presented while brainstorming is active still receive
 Question Review.
 
 ### First-Reply Review
+
+Without prior size agreement, use a provisional short-design bar (one or
+two lines per topic). Tell auditors this is the writer's call, not human
+agreement. A full-design override requires the builder check before review.
 
 Before showing either first-message design, save the short design with
 assumptions labeled, complete Spec Self-Review and Adversarial Review,
@@ -90,7 +94,7 @@ Reentry into brainstorming restores this stage.
   builder check." Instead: Short designs omit the builder check, then receive Spec Self-Review,
   Adversarial Review, and Human Document Review. Full designs complete the builder
   check before that sequence. Honor the human's size override and assess completeness
-  at the agreed size; do not inflate a short design merely to satisfy review.
+  at the applicable size; do not inflate a short design merely to satisfy review.
 - In **Builder check**, "may come back once with a few questions. Don't hand
   over the document until the check is back." Instead, when you say you're
   writing it up, say a reviewer will read it first and you may come back once
@@ -129,7 +133,7 @@ Then complete Adversarial Review before handing over the document.
 For either design size, use the Skill tool to load
 `adversarial-audit:adversarial-audit` after spec self-review and follow its
 workflow, which defines every audit rule. Supply the written design,
-agreed short/full size and completeness bar, confirmed
+agreed short/full size and completeness bar or the provisional first-reply bar, confirmed
 conversational intent/decisions and human answers (in a brief if available), and
 known drafting models; remain in this writer session. Complete its discussion and
 report before human handoff. Present a result that is not cleanly approved and ask for direction;

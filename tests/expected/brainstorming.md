@@ -46,13 +46,17 @@ Two things aren't implementing: a spike they said yes to (see Spike to
 feel things out), and doing what they asked once they've opted out of
 the questions.
 
-Standalone one-file tools with obvious defaults, changes shown whole, and
+New standalone one-file tools with obvious defaults, changes shown whole, and
 explicit opt-outs require no design document or plan. Still wait for approval
 of the exact change shown whole. Quick, clear tasks and authorized throwaway
 spikes keep their document exemptions. Menus actually presented while
 brainstorming is active still receive Question Review.
 
 ## First-Reply Review
+
+Without prior size agreement, use a provisional short-design bar (one or
+two lines per topic). Tell auditors this is the writer's call, not human
+agreement. A full-design override requires the builder check before review.
 
 Before showing either first-message design, save the short design with
 assumptions labeled, complete Spec Self-Review and Adversarial Review,
@@ -314,7 +318,7 @@ For a small change, the short design covers the same points in a line or two eac
 Short designs omit the builder check, then receive Spec Self-Review,
 Adversarial Review, and Human Document Review. Full designs complete the builder
 check before that sequence. Honor the human's size override and assess completeness
-at the agreed size; do not inflate a short design merely to satisfy review.
+at the applicable size; do not inflate a short design merely to satisfy review.
 
 **Where it goes:** in a software repo,
 `docs/superpowers/specs/YYYY-MM-DD-<topic>-design.md`, committed by path
@@ -352,7 +356,8 @@ Then complete Adversarial Review before handing over the document.
 ## Adversarial Review
 
 For either design size, load the native `adversarial-audit` skill after spec
-self-review. Supply the written design, agreed short/full size and completeness bar,
+self-review. Supply the written design, agreed short/full size and completeness
+bar or the provisional first-reply bar,
 confirmed conversational intent/decisions and human answers (in a brief if available),
 and known drafting models; remain in this writer session.
 Complete its discussion and report before human handoff.

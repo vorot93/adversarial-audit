@@ -32,9 +32,15 @@ target happens to be a spec or plan.
 
 | Target in that workflow | Required inputs | Handoff after review |
 | --- | --- | --- |
-| Spec | Written design, confirmed goals/decisions, agreed short/full size and completeness bar | Human document approval |
+| Spec | Written design, confirmed goals/decisions, agreed short/full size and completeness bar or the provisional first-reply bar | Human document approval |
 | Plan | Written plan and its approved governing spec/amendments | Human plan approval and execution-method selection |
 | Question | Saved complete proposed presentation and decision context below | Present the reviewed question; await the human's answer |
+
+Only when the authoring workflow calls for a short design before the first
+reply and the human hasn't set the size, review it provisionally at one or
+two lines per topic without asking for prior size agreement. Label the size
+and assumptions as the writer's proposals. Honor human overrides; a full
+design still requires its applicable builder check before self-review.
 
 Finish applicable self-review first. An explicit manual request does not establish
 that earlier self-review or human approvals occurred; clarify what is known when
@@ -404,8 +410,9 @@ Evidence and context: relevant sources, decisions, constraints, uncertainties,
 and artifact directory. Include any applicable governing inputs: approved
 spec/amendments for a plan; brief/decisions for a spec; complete presentation,
 selection behavior and decision context for a question.
-For a spec: agreed short/full size, scope and completeness bar. Short designs use
-a line or two per topic; do not demand a full project document for a short design.
+For a spec: short/full size, scope and completeness bar; identify the bar as
+agreed or provisional. Short designs use a line or two per topic; do not
+demand a full project document for a short design.
 Round: 1 of the configured limit.
 
 Read the complete target and relevant inputs. Independently check consequential
@@ -578,9 +585,15 @@ target happens to be a spec or plan.
 
 | Target in that workflow | Required inputs | Handoff after review |
 | --- | --- | --- |
-| Spec | Written design, confirmed goals/decisions, agreed short/full size and completeness bar | Human document approval |
+| Spec | Written design, confirmed goals/decisions, agreed short/full size and completeness bar or the provisional first-reply bar | Human document approval |
 | Plan | Written plan and its approved governing spec/amendments | Human plan approval and execution-method selection |
 | Question | Saved complete proposed presentation and decision context below | Present the reviewed question; await the human's answer |
+
+Only when the authoring workflow calls for a short design before the first
+reply and the human hasn't set the size, review it provisionally at one or
+two lines per topic without asking for prior size agreement. Label the size
+and assumptions as the writer's proposals. Honor human overrides; a full
+design still requires its applicable builder check before self-review.
 
 Finish applicable self-review first. An explicit manual request does not establish
 that earlier self-review or human approvals occurred; clarify what is known when
@@ -950,8 +963,9 @@ Evidence and context: relevant sources, decisions, constraints, uncertainties,
 and artifact directory. Include any applicable governing inputs: approved
 spec/amendments for a plan; brief/decisions for a spec; complete presentation,
 selection behavior and decision context for a question.
-For a spec: agreed short/full size, scope and completeness bar. Short designs use
-a line or two per topic; do not demand a full project document for a short design.
+For a spec: short/full size, scope and completeness bar; identify the bar as
+agreed or provisional. Short designs use a line or two per topic; do not
+demand a full project document for a short design.
 Round: 1 of the configured limit.
 
 Read the complete target and relevant inputs. Independently check consequential

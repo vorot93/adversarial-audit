@@ -88,8 +88,10 @@ optional and must resolve to that external directory if used.
   obsolete operative handoffs rather than merely adding contradictory prose.
   Check both first-reply shortcuts (nothing open and unsolicited proposal beside
   a question): save and review the short design, then question-review the entire
-  presentation before requesting approval of that file. Keep explicit opt-out
-  distinct from proposal acceptance. Check HARD-GATE scope against direct
+  presentation before requesting approval of that file. Test the authoring
+  instructions with shared spec intake and the auditor assignment: the first
+  reply can precede size agreement, so mark its review bar provisional.
+  Keep explicit opt-out distinct from proposal acceptance. Check HARD-GATE scope against direct
   one-file builds and approval of changes shown whole, not just its exception count.
 - Check replay and disposal as well as initial registration. Native `editor.add`
   replaces an existing skill ID, including across transforms; the registry double

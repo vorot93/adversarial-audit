@@ -189,7 +189,10 @@ fresh audit.
 
 First-Reply Review groups existing stages for two shortcuts: a single viable
 approach with nothing open, and an unsolicited default proposal alongside a
-question. The latter is a design offer, not an opt-out. The writer labels
+question. The latter is a design offer, not an opt-out. Before the human has
+specified a size, the authoring instructions and shared audit intake allow
+a provisional short review bar. The auditor assignment distinguishes that
+writer proposal from human agreement. The writer labels
 assumptions, saves the short design, self-reviews and audits it, then submits
 the complete presentation (including the approval request) for question review
 even if the question or recommendation alone would be exempt. The human must

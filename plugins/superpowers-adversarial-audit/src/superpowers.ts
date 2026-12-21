@@ -12,7 +12,7 @@ export interface SkillAdaptation {
 export const supportedHashes: Record<SupportedSkill, { baseline: string; transformed: string }> = {
   brainstorming: {
     baseline: '1ac507da18e21e32f77f54956ff67c698efa9a309b3475d2b9635d4ea3084758',
-    transformed: 'c472ed237bfdfd108d29c241764005a61fe38c0e63a5783f21feaadef14c75e2',
+    transformed: 'c54557d3e4c36510b178313721af56c22ffd202c0faaa4230a5fb8a8f33c8aa8',
   },
   'writing-plans': {
     baseline: '288d019457dac86663279fc2f6f7b1213b639b23d7476ef30184b1fe0f89b0b4',
@@ -65,12 +65,15 @@ const edits: Record<SupportedSkill, readonly (readonly [string, string])[]> = {
     ],
     [
       '## Look Before You Ask',
-      'Standalone one-file tools with obvious defaults, changes shown whole, and\n'
+      'New standalone one-file tools with obvious defaults, changes shown whole, and\n'
         + 'explicit opt-outs require no design document or plan. Still wait for approval\n'
         + 'of the exact change shown whole. Quick, clear tasks and authorized throwaway\n'
         + 'spikes keep their document exemptions. Menus actually presented while\n'
         + 'brainstorming is active still receive Question Review.\n\n'
         + '## First-Reply Review\n\n'
+        + 'Without prior size agreement, use a provisional short-design bar (one or\n'
+        + "two lines per topic). Tell auditors this is the writer's call, not human\n"
+        + 'agreement. A full-design override requires the builder check before review.\n\n'
         + 'Before showing either first-message design, save the short design with\n'
         + 'assumptions labeled, complete Spec Self-Review and Adversarial Review,\n'
         + 'then complete Question Review of the entire proposed presentation:\n'
@@ -121,7 +124,7 @@ const edits: Record<SupportedSkill, readonly (readonly [string, string])[]> = {
         + 'Short designs omit the builder check, then receive Spec Self-Review,\n'
         + 'Adversarial Review, and Human Document Review. Full designs complete the builder\n'
         + "check before that sequence. Honor the human's size override and assess completeness\n"
-        + 'at the agreed size; do not inflate a short design merely to satisfy review.',
+        + 'at the applicable size; do not inflate a short design merely to satisfy review.',
     ],
     [
       "may come back once with a few questions. Don't hand over the document\n"
@@ -148,7 +151,8 @@ const edits: Record<SupportedSkill, readonly (readonly [string, string])[]> = {
         + 'Then complete Adversarial Review before handing over the document.\n\n'
         + '## Adversarial Review\n\n'
         + 'For either design size, load the native `adversarial-audit` skill after spec\n'
-        + 'self-review. Supply the written design, agreed short/full size and completeness bar,\n'
+        + 'self-review. Supply the written design, agreed short/full size and completeness\n'
+        + 'bar or the provisional first-reply bar,\n'
         + 'confirmed conversational intent/decisions and human answers (in a brief if available),\n'
         + 'and known drafting models; remain in this writer session.\n'
         + 'Complete its discussion and report before human handoff.\n'

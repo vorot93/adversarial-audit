@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { adaptSkill, type SupportedSkill } from '../plugins/superpowers-adversarial-audit/src/superpowers.js';
-import { expected, fixture, skillIDs } from './support/fixtures.js';
+import { expected, fixture, sharedBody, skillIDs } from './support/fixtures.js';
 
 // Claude Code adds each stage beside the unchanged upstream skill; OpenCode
 // splices it into the body. These expectations keep the two hosts' stages aligned.
@@ -117,10 +117,27 @@ function claudeWorkflow() {
   return body + ' ' + remaining;
 }
 
+test('shared spec intake and auditor assignment distinguish provisional from agreed scope', async () => {
+  const audit = flat(await sharedBody());
+  expect(between(audit, '| Spec |', '| Plan |')).toContain('or the provisional first-reply bar');
+  expect(between(audit, 'For a spec:', 'Round: 1')).toContain('identify the bar as agreed or provisional');
+});
+
 for (const [host, workflow] of [
   ['OpenCode', () => flat(adaptSkill('brainstorming', fixture('brainstorming')).content)],
   ['Claude Code', claudeWorkflow],
 ] as const) {
+  test(`${host}: first-reply audits can start without inventing size agreement`, () => {
+    const text = workflow();
+    const gate = between(text, '## First-Reply Review', '## Question Review');
+    expect(gate).toContain('Without prior size agreement, use a provisional short-design bar');
+    expect(gate).toContain("the writer's call, not human agreement");
+    expect(gate).toContain('A full-design override requires the builder check');
+    expect(gate).toContain('If their answer changes the design, repeat these reviews');
+    expect(gate).toContain('Only approval of the current reviewed file allows planning; answering a question alone does not.');
+    expect(text).toContain('agreed short/full size and completeness bar or the provisional first-reply bar');
+  });
+
   test(`${host}: both shortcuts review the saved file and the whole presentation before approval`, () => {
     const text = workflow();
     const gate = between(text, '## First-Reply Review', '## Question Review');
@@ -148,8 +165,8 @@ for (const [host, workflow] of [
 
   test(`${host}: exemptions distinguish direct builds from approval of exact edits`, () => {
     const text = workflow();
-    const scope = between(text, 'Standalone one-file tools', '## First-Reply Review');
-    expect(scope).toContain('Standalone one-file tools with obvious defaults, changes shown whole, and explicit opt-outs require no design document or plan');
+    const scope = between(text, 'New standalone one-file tools', '## First-Reply Review');
+    expect(scope).toContain('New standalone one-file tools with obvious defaults, changes shown whole, and explicit opt-outs require no design document or plan');
     expect(scope).toContain('wait for approval of the exact change shown whole');
     const hardGate = between(text, '<HARD-GATE>', '</HARD-GATE>');
     expect(hardGate).not.toContain('Two exceptions.');
