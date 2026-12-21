@@ -81,8 +81,7 @@ review coverage and any publication failure; they do not manufacture auditor
 approval or authorize later questions. An unchanged report-save retry adds no round
 and changes no outcome. The add-on owns automatic trigger scope: active brainstorming,
 including reentry. Manual requests can identify questions outside it, while
-planning's execution menu stays outside the automatic trigger. The lightweight
-upstream opt-out and ordinary yes/no
+planning's execution menu stays outside the automatic trigger. Ordinary yes/no
 recon, spike and visual-companion offers are permission requests, not substantive
 alternative comparisons. Actual comparisons still require review; mandatory
 approaches presentations always do.
@@ -173,25 +172,29 @@ The source skills must also be visible at that point; a later plugin can replace
 The add-on imports neither prerequisite and uses the registry as its only runtime
 interface. The base exclusively owns reviewer options and `/audit`.
 
-The supported baseline is Superpowers 7.0.2. The plugin supplies brainstorming's
+The supported baseline is Superpowers 7.1.0. The plugin supplies brainstorming's
 writer self-review; writing-plans retains upstream self-review. Brainstorming's
 builder check remains a separate stage for full designs. Short designs omit it,
 then receive self-review, audit and human approval at their agreed completeness bar.
 Growth to full scope requires the builder check and fresh review/approval of the
 expanded design; prior short-design approval cannot carry over. Both sizes then
 hand off to writing-plans, including non-software work. The builder check's one
-question round does not limit material decisions from an audit. Quick-task, opt-out
-and authorized-spike routes keep their document exemptions, while actual comparison
+question round does not limit material decisions from an audit. Quick tasks and
+new standalone one-file tools with obvious defaults can proceed directly. Showing
+the entire change replaces a written design and plan, but still requires approval
+of those edits. Explicit opt-outs and authorized spikes keep their document exemptions, while actual comparison
 presentations during active brainstorming still trigger question review. After
 handoff, direct human edits or requested changes require renewed self-review and a
 fresh audit.
 
-The first-message shortcut combines presentation, not review gates: the writer
-saves the short design, self-reviews and audits it, then completes question review
-of the combined approach/design/handoff before requesting human approval. Earlier
-conversational approval cannot stand in for approval of that current reviewed file.
-This preserves the streamlined upstream route without introducing a chat-only
-design exemption or carrying approval across review changes.
+First-Reply Review groups existing stages for two shortcuts: a single viable
+approach with nothing open, and an unsolicited default proposal alongside a
+question. The latter is a design offer, not an opt-out. The writer labels
+assumptions, saves the short design, self-reviews and audits it, then submits
+the complete presentation (including the approval request) for question review
+even if the question or recommendation alone would be exempt. The human must
+approve the reviewed file before planning. An answer changing the design
+invalidates both reviews.
 
 Whole-body input and output hashes are deliberate compatibility boundaries.
 Matching isolated headings or fragments could silently drop upstream requirements.
@@ -211,7 +214,7 @@ input. Nothing is spliced, so an upstream change cannot be silently corrupted;
 at worst the amendment's "supersedes" statements no longer match the steps they
 name. The hook sees only the qualified skill name, never
 the body or its path, so a check would cost an extra writer step on every load. The
-risk is accepted: the amendments are written against Superpowers 7.0.2 and must be
+risk is accepted: the amendments are written against Superpowers 7.1.0 and must be
 reviewed on each Superpowers release. Each amendment is framed as this plugin's
 workflow amendment to the just-loaded skill, because Claude Code ignores added
 context that reads like an injection, and it points to the shared skill for every

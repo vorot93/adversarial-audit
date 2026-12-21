@@ -7,7 +7,7 @@ import type { SupportedSkill } from '../../plugins/superpowers-adversarial-audit
 export const skillIDs = ['brainstorming', 'writing-plans'] as const;
 
 export function fixture(id: SupportedSkill): string {
-  return readFileSync(new URL(`../fixtures/superpowers-7.0.2/${id}.md`, import.meta.url), 'utf8')
+  return readFileSync(new URL(`../fixtures/superpowers-7.1.0/${id}.md`, import.meta.url), 'utf8')
     .replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n?/, '').replaceAll('\r\n', '\n');
 }
 

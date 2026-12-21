@@ -79,16 +79,18 @@ optional and must resolve to that external directory if used.
 - Update diagrams and scripted handoffs alongside surrounding prose. After handoff,
   direct human edits or changes they request require renewed self-review and a
   fresh audit in both authoring skills.
-- Preserve the upstream skill path when adapting content. Superpowers 7.0.2's
+- Preserve the upstream skill path when adapting content. Superpowers 7.1.0's
   builder check resolves `builder-check-prompt.md` relative to that directory;
   it remains a separate stage before writer self-review and the audit.
 - When updating authoring stages, keep the stage-only control on the current
   shared workflow: otherwise a question-target failure can hide a stage-loading
   gap. Check short-design builder omission alongside review insertion, and remove
   obsolete operative handoffs rather than merely adding contradictory prose.
-  First-message shortcuts must save and review the short design before approval,
-  and review the combined approach/design/handoff presentation; conversational
-  approval must not get carried into an unaudited file or directly into planning.
+  Check both first-reply shortcuts (nothing open and unsolicited proposal beside
+  a question): save and review the short design, then question-review the entire
+  presentation before requesting approval of that file. Keep explicit opt-out
+  distinct from proposal acceptance. Check HARD-GATE scope against direct
+  one-file builds and approval of changes shown whole, not just its exception count.
 - Check replay and disposal as well as initial registration. Native `editor.add`
   replaces an existing skill ID, including across transforms; the registry double
   models ordered replay and host-owned disposal, not auditor execution.

@@ -17,6 +17,10 @@ why?
 
 - **Everything that matters is in the request** ("make the icon cornflower
   blue"). This is a quick, clear task. Do it, and say what you did.
+- **A new standalone thing that fits in one file** (a script, a
+  one-off tool), where anything they left out has an obvious default.
+  Build it, and say what you built and which defaults you chose.
+  They'll tell you what to change.
 - **Something non-trivial is missing.** Start the conversation.
 
 Before you start implementing, you must, in order:
@@ -28,13 +32,36 @@ Before you start implementing, you must, in order:
    Review, then get their approval of the current doc (see Human Document Review).
 4. Invoke the superpowers:writing-plans skill.
 
-If nothing is open when you write your first message and there's one
-sensible way, you may combine steps 1 to 3 only after the reviews in
-Your First Message; this is not a document-stage exemption.
+For either first-message short design, First-Reply Review replaces the
+usual separate approach selection before writing. Mark your proposed
+approach as your call until they approve the reviewed file.
+
+If the whole change fits in a message (the actual lines you'd add or
+edit, a fix or a tweak), showing it is the design. Show the change, say
+why this way, and ask for their yes. With their yes, make it, test-first
+where there's behavior to test. There's no design doc and no plan for a
+change you showed whole.
 
 Two things aren't implementing: a spike they said yes to (see Spike to
 feel things out), and doing what they asked once they've opted out of
 the questions.
+
+Standalone one-file tools with obvious defaults, changes shown whole, and
+explicit opt-outs require no design document or plan. Still wait for approval
+of the exact change shown whole. Quick, clear tasks and authorized throwaway
+spikes keep their document exemptions. Menus actually presented while
+brainstorming is active still receive Question Review.
+
+## First-Reply Review
+
+Before showing either first-message design, save the short design with
+assumptions labeled, complete Spec Self-Review and Adversarial Review,
+then complete Question Review of the entire proposed presentation:
+question, assumptions, approach, proposal, and handoff (including the
+file, report, and approval request), even for an open question or a single
+recommendation. If their answer changes the design, repeat these reviews
+on the revision before asking again. Only approval of the current reviewed
+file allows planning; answering a question alone does not.
 
 ## Question Review
 
@@ -47,19 +74,16 @@ Follow the shared skill's question workflow for self-review, saved presentation,
 independent review, report, version matching, and explicit per-question overrides.
 Clean chain approval of a question permits presentation, not an answer or design approval.
 
-Keep open questions and ordinary single recommendations or size suggestions;
+Outside First-Reply Review, keep open questions and ordinary single
+recommendations or size suggestions;
 they need no question audit unless they compare alternatives or are the mandatory
 approaches presentation. A comparison phrased as a confirmation and explicit
-alternative sizes still trigger review. Do not invent weak alternatives. The
-upstream one-line opt-out offer and ordinary yes/no
+alternative sizes still trigger review. Do not invent weak alternatives. Ordinary yes/no
 offers of recon, a throwaway spike, or the visual companion need no question audit.
 If an offer compares substantive alternatives or their trade-offs, review it;
 the mandatory approaches presentation always requires review.
-Quick-task, question opt-out, and throwaway-spike routes
-retain their document-stage exemptions; menus actually presented while
-brainstorming is active still receive Question Review. This stage includes builder
-and audit clarifications, including questions needed by another question audit;
-follow the shared skill's enclosing-audit rules.
+This stage includes builder and audit clarifications, including questions needed
+by another question audit; follow the shared skill's enclosing-audit rules.
 It ends at the handoff to planning: writing-plans'
 execution-method menu is exempt. Reentry into brainstorming restores this stage.
 
@@ -82,28 +106,40 @@ Move the work forward, with one of these:
   request back in your own words, so they can see whether you've got its
   shape: what they want, who it's for, and why, as far as they've said.
   Add what you found that bears on it: how the relevant parts work today
-  and what the change would touch. If you found something they may not
+  and what the change would touch. Give each finding as what it means
+  for what they asked; name each part the way their message does. If
+  their message used the code's own terms (a file, a function, a
+  command, a ticket), where the finding comes from (the file and the
+  function or setting) goes after it in parentheses. If their message
+  has none, name the part as they'd see it (the login page, the list of
+  books), with no file or code names. If you found something they may not
   have considered that would change what they're asking for or how it
   has to be built, like a constraint, a conflict, or a cheaper path, say
-  so plainly. How to build it comes later, once you understand what they
+  so plainly. If it means their request can't do what they want it for,
+  that's your question. If it's a limit of what they asked for, or a way
+  it could go further, it's a note: one line, and their scope stands.
+  How to build it comes later, once you understand what they
   want (see Lay out the approaches). End with one line inviting
-  corrections. Then, if they haven't told you why they want it, even if
-  you can guess, ask about that: one open question in their own terms,
-  with nothing to pick from. If they have told you, and their request
+  corrections. Then, if they haven't told you why they want it and the
+  request and the project make it plain, say what you take it to be for
+  in a line that starts "I think", as your reading they can correct. If you can't tell from
+  either, ask: one question in their own terms about the part you can't
+  see from where you are. Once the why is on the table, theirs or your
+  reading, and their request
   and the project leave open something whose answer would change what
   gets built, ask about the one that would change it most; when its
   choices can be named, sketch each concretely, with what it trades off
   and which you'd pick. If nothing like that is open, there's one
-  sensible way: save the short design before Spec Self-Review and Adversarial
-  Review, then complete Question Review of the combined approach, design, and
-  handoff presentation before showing it. Then use Human Document Review to
-  request approval of the current saved design, with the approach, reasons
-  alternatives were rejected, short design, and audit report in the presentation.
-  Earlier conversational approval does not approve an unaudited document.
-  Only after that approval proceed to writing-plans as the HARD-GATE requires.
+  sensible way: complete First-Reply Review before showing the approach,
+  why the others don't fit, and the short design in a few lines, then
+  present the reviewed version through Human Document Review.
   Specs are often incomplete, so confirm before you build on one.
-- **They haven't:** one open question, in their own terms, about the
-  biggest thing their request leaves unsettled. Say why you're asking:
+- **They haven't:** if there's a project to read, what you find usually
+  turns a loose request into specific decisions: say what you found and
+  carry on as above. When what's unsettled is something only they know,
+  like who gets a say or who it's for, ask for the one or two facts
+  your design turns on, by name and in their own terms. Say why you're
+  asking:
   what the answer would change about what you build. For "a website for
   my bakery": "If it's mostly for people deciding whether to stop by,
   I'd lead with hours and what's in the case today; taking orders is a
@@ -114,12 +150,16 @@ brainstorming:
 
 - **They asked for it** (by name, by invoking it, or by asking for a
   design discussion): end there. They want this conversation.
-- **They didn't:** they may not want a conversation at all. End with a
-  light, one-line offer to just get going instead, like
-  "Or if you'd rather I just dive in, say so." If they take you up on
-  it, this skill is done: state any significant how-it-gets-made choice
-  (platform, language, medium) in one plain line, then do what they
-  asked through the normal workflow.
+- **They didn't:** they may not want a conversation at all. If asking a
+  question, complete First-Reply Review before showing it alongside your
+  concrete default design, then present the reviewed version through Human
+  Document Review. Follow the question with what they'd see and do and
+  the rules that matter (up to 200-300 words); include how only if they
+  raised it. Request approval of the reviewed file, not just the default.
+  Accepting a proposal is not opting out. If they tell you instead
+  to skip the questions or just build it, this skill is done: state any
+  significant how-it-gets-made choice (platform, language, medium) in
+  one plain line, then do what they asked through the normal workflow.
 
 That's the whole message.
 
@@ -241,6 +281,7 @@ how big the work is in plain words. They can override it.
 
 | Size | The design doc |
 |------|----------------|
+| A change you showed whole | none: the change as shown is the design |
 | A small change | a short one: what you already covered together, written down |
 | A project | the full written design (below) |
 
@@ -276,7 +317,9 @@ check before that sequence. Honor the human's size override and assess completen
 at the agreed size; do not inflate a short design merely to satisfy review.
 
 **Where it goes:** in a software repo,
-`docs/superpowers/specs/YYYY-MM-DD-<topic>-design.md`, committed.
+`docs/superpowers/specs/YYYY-MM-DD-<topic>-design.md`, committed by path
+so nothing else already staged goes in with it:
+`git add -- "<path>" && git commit -m "<message>" -- "<path>"`.
 Otherwise, pick a sensible place and say where. Your human partner's
 preferences override both.
 
@@ -330,13 +373,17 @@ rerun self-review and a fresh audit before renewed handoff. Only proceed to
 planning once the human approves the current written design.
 
 <HARD-GATE>
-Nothing gets built until your human partner approves the design doc:
-the short one for a small change, the full one for a project.
+Nothing gets built until your human partner approves the design: the
+change itself when you showed it whole, the short design doc for a small
+change, the full one for a project.
 Building includes writing product code, scaffolding, installing
 dependencies, creating projects, and invoking an implementation skill.
 Reading and exploring are fine.
 
-Two exceptions. If they opted out of the questions, the skill is done
+Scope: do quick, clear tasks or build a new standalone one-file tool with
+obvious defaults directly without prior approval. Changes shown whole still
+need approval; substantive choices during active brainstorming still require
+Question Review. If they opted out of the questions, the skill is done
 and the gate goes with it. A spike they said yes to may be built; it
 stays labeled throwaway, and keeping what it produced is a new request
 that comes back through this gate.
@@ -352,6 +399,7 @@ skill. This handoff applies to software and non-software designs alike.
 |---------|---------|
 | "I'll offer a menu of what they might want" | Options steer. Ask them to describe it first. |
 | "I'll fill in sensible defaults" | Good. Say them out loud. A default they never heard is one they couldn't reject. |
+| "They may need more than they asked for" | They told you what they want. Note the limit in a line and build what they asked. |
 | "I've answered their questions, so I'll write the doc" | Lay out the approaches first, in a message of their own (or, when nothing was open from the start, in your first message's short design). |
 | "I should explain the process first" | Ask your question. The process shows itself. |
 | "They said 'sounds good' to the idea" | Approval covers what you showed them. A design doc you haven't written isn't approved. |

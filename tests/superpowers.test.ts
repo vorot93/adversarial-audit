@@ -7,10 +7,10 @@ import { expected, fixture, mutateSentence, skillIDs } from './support/fixtures.
 const hash = (text: string) => createHash('sha256').update(text).digest('hex');
 
 test('fixture provenance retains the immutable upstream revision and complete-file digests', () => {
-  const root = new URL('./fixtures/superpowers-7.0.2/', import.meta.url);
+  const root = new URL('./fixtures/superpowers-7.1.0/', import.meta.url);
   const provenance = readFileSync(new URL('README.md', root), 'utf8');
   expect(provenance).toContain('https://github.com/obra/superpowers');
-  expect(provenance).toContain('22f0b463e7a5e579904dd6211a520321035526f7');
+  expect(provenance).toContain('522986dabe61efd8bee711a6ffe30df679cf6195');
   for (const id of skillIDs) {
     const raw = readFileSync(new URL(`${id}.md`, root));
     const digest = createHash('sha256').update(raw).digest('hex');
@@ -105,14 +105,17 @@ test('written designs preserve the builder check before writer review and audit'
   expect(content).toContain('That is the only round of questions the builder check produces.');
 });
 
-test('document review preserves quick-task, opt-out, and spike routes', () => {
+test('preserves direct tasks, shown edits, explicit skip, authorized spikes and size guidance', () => {
   const original = fixture('brainstorming');
   const content = adaptSkill('brainstorming', original).content;
   for (const [start, end] of [
     ['- **Everything that matters', 'Before you start implementing'],
-    ['- **They didn\'t:**', "That's the whole message."],
+    ['If the whole change fits', '## Look Before You Ask'],
+    ['If they tell you instead', "That's the whole message."],
     ['**Spike to feel things out.**', '## Play It Back'],
-    ['<HARD-GATE>', 'After the design doc is approved'],
+    ['| Size | The design doc |', 'Short or full,'],
+    ['<HARD-GATE>', 'Two exceptions.'],
+    ['If they opted out of the questions', 'After the design doc is approved'],
   ]) {
     const from = original.indexOf(start!);
     const to = original.indexOf(end!, from);
@@ -149,7 +152,7 @@ test('brainstorming loads question review before even a single mandatory approac
     expect(flat).toContain('Throughout active brainstorming, including reentry, load the native `adversarial-audit` skill before presenting');
     expect(flat).toContain('**Lay out the approaches.** Complete Question Review before presenting this message, including when only one approach is viable.');
     expect(flat).toContain("writing-plans' execution-method menu is exempt");
-    expect(flat).toContain('menus actually presented while brainstorming is active still receive Question Review');
+    expect(flat).toContain('Menus actually presented while brainstorming is active still receive Question Review');
   }
 });
 

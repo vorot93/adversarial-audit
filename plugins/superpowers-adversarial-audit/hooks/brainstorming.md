@@ -9,8 +9,22 @@ where they differ, the amendment governs.
 
 Both short and full written designs receive the document stages below. A quick,
 clear task, a human partner who chose to skip the questions, and an authorized
-throwaway spike retain upstream document-stage exemptions. Menus actually
-presented while brainstorming is active still receive Question Review.
+throwaway spike retain upstream document-stage exemptions. Standalone one-file
+tools with obvious defaults, changes shown whole, and explicit opt-outs require
+no design document or plan. Still wait for approval of the exact change shown
+whole. Menus actually presented while brainstorming is active still receive
+Question Review.
+
+### First-Reply Review
+
+Before showing either first-message design, save the short design with
+assumptions labeled, complete Spec Self-Review and Adversarial Review,
+then complete Question Review of the entire proposed presentation:
+question, assumptions, approach, proposal, and handoff (including the
+file, report, and approval request), even for an open question or a single
+recommendation. If their answer changes the design, repeat these reviews
+on the revision before asking again. Only approval of the current reviewed
+file allows planning; answering a question alone does not.
 
 ### Question Review
 
@@ -23,11 +37,11 @@ Follow the shared skill's question workflow for self-review, saved presentation,
 independent review, report, version matching, and explicit per-question overrides.
 Clean chain approval of a question permits presentation, not an answer or design approval.
 
-Keep open questions and ordinary single recommendations or size suggestions;
+Outside First-Reply Review, keep open questions and ordinary single
+recommendations or size suggestions;
 they need no question audit unless they compare alternatives or are the mandatory
 approaches presentation. A comparison phrased as a confirmation and explicit
-alternative sizes still trigger review. Do not invent weak alternatives. The
-upstream one-line opt-out offer and ordinary yes/no
+alternative sizes still trigger review. Do not invent weak alternatives. Ordinary yes/no
 offers of recon, a throwaway spike, or the visual companion need no question audit.
 If an offer compares substantive alternatives or their trade-offs, review it;
 the mandatory approaches presentation always requires review.
@@ -43,18 +57,34 @@ Reentry into brainstorming restores this stage.
   approval of the current document through Human Document Review.
 - In the opening shortcut, "If nothing is open when you write your first message
   and there's one sensible way, steps 1 to 3 happen in that message (see Your
-  First Message)." Instead, you may combine those steps only after the reviews
-  below; this is not a document-stage exemption.
-- In **Your First Message**, "Their approval covers the approach and the design:
-  write the short design doc as approved and go on to the plan." Instead, when
-  nothing is open and there is one sensible way, save the short design before
-  Spec Self-Review and Adversarial Review, then complete Question Review of the
-  combined approach, design, and handoff presentation before showing it. Then use
-  Human Document Review to request approval of the current saved design, with the
-  approach, reasons alternatives were rejected, short design, and audit report in
-  the presentation. Earlier conversational approval does not approve an unaudited
-  document. Only after that approval proceed to writing-plans as the amended
-  HARD-GATE requires.
+  First Message)." Instead: For either first-message short design, First-Reply
+  Review replaces the usual separate approach selection before writing. Mark
+  your proposed approach as your call until they approve the reviewed file.
+- In **Your First Message** when nothing is open, "end with the short design
+  itself (the approach, a line on why the others don't fit, and the design in
+  a few lines) and ask them to approve it. Their approval covers the approach
+  and the design: write the short design doc as approved and go on to the plan."
+  Instead: complete First-Reply Review before showing the approach, why the
+  others don't fit, and the short design in a few lines, then present the
+  reviewed version through Human Document Review.
+- In **They didn't**, "After your question, end with the design you'd build if
+  it were your call, so they can take it whole: "If I were designing this
+  myself, I would..." then the design as they'd meet it: what they'd see and do
+  (the page, the command, the email) and the rules that matter, in up to 200-300
+  words on top of the rest of the message. If they've talked about how it gets
+  made, include your calls on that; otherwise leave the how out. Then "If that
+  sounds right, say so and I'll run with it." If they say so, that's their
+  approval of the approach and the design: write the short design doc as you
+  stated it and go on to the plan." Instead: If asking a question, complete
+  First-Reply Review before showing it alongside your concrete default design,
+  then present the reviewed version through Human Document Review. Follow the
+  question with what they'd see and do and the rules that matter (up to 200-300
+  words); include how only if they raised it. Request approval of the reviewed
+  file, not just the default. Accepting a proposal is not opting out.
+- In the **HARD-GATE**, "Two exceptions." Instead: do quick, clear tasks or
+  build a new standalone one-file tool with obvious defaults directly without
+  prior approval. Changes shown whole still need approval; substantive choices
+  during active brainstorming still require Question Review.
 - In **The Written Design**, "For a small change, the short design covers the same
   points in a line or two each and goes straight to your human partner, without the
   builder check." Instead: Short designs omit the builder check, then receive Spec Self-Review,

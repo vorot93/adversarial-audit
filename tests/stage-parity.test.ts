@@ -38,14 +38,12 @@ const sharedStages: Record<SupportedSkill, readonly string[]> = {
   ],
 };
 
-// Upstream 7.0.2 steps each amendment quotes as superseded.
+// Upstream 7.1.0 steps each amendment quotes as superseded.
 const superseded: Record<SupportedSkill, readonly string[]> = {
   brainstorming: [
     "Don't hand over the document until the check is back.",
     'then hand it over with a short list of the calls you made',
     '3. Get their approval of that doc.',
-    "If nothing is open when you write your first message and there's one sensible way, steps 1 to 3 happen in that message (see Your First Message).",
-    'Their approval covers the approach and the design: write the short design doc as approved and go on to the plan.',
     'For a small change, the short design covers the same points in a line or two each and goes straight to your human partner, without the builder check.',
     'After the design doc is approved, the next step is the plan: invoke superpowers:writing-plans and no other skill.',
   ],
@@ -74,19 +72,94 @@ test('shared stage strings appear in both hosts', () => {
   }
 });
 
-test('the first-message short-design route receives both reviews before approval in both hosts', () => {
-  const adapted = adaptSkill('brainstorming', fixture('brainstorming')).content;
-  for (const body of [adapted, expected('brainstorming'), amendment('brainstorming')]) {
-    const text = flat(body);
-    expect(text).toContain('save the short design before Spec Self-Review and Adversarial Review');
-    expect(text).toContain('complete Question Review of the combined approach, design, and handoff presentation before showing it');
-    expect(text).toContain('Then use Human Document Review to request approval of the current saved design');
-    expect(text).toContain('Earlier conversational approval does not approve an unaudited document.');
+function between(text: string, start: string, end: string) {
+  const from = text.indexOf(start);
+  expect(from, start).toBeGreaterThanOrEqual(0);
+  const to = text.indexOf(end, from + start.length);
+  expect(to, end).toBeGreaterThan(from);
+  return text.slice(from, to).trim();
+}
+
+const upstream = flat(fixture('brainstorming'));
+const shortcuts = {
+  opening: between(upstream, 'If nothing is open when', 'If the whole change fits'),
+  oneWay: between(upstream, 'end with the short design itself', 'Specs are often incomplete'),
+  proposal: between(upstream, 'After your question, end with the design', 'If they tell you instead'),
+  scope: 'Two exceptions.',
+};
+
+// Only discount a bypass when the amendment quotes the entire instruction
+// and pairs it with a replacement in the same supersession bullet.
+const notes = amendment('brainstorming');
+const bullets = between(notes, '### What it supersedes', '\n\nIf a short design')
+  .split('\n- ').slice(1).map(flat);
+function replacement(original: string) {
+  const marker = `"${original}" Instead: `;
+  const matches = bullets.filter(bullet => bullet.includes(marker));
+  expect(matches, original).toHaveLength(1);
+  return matches[0]!.split(marker)[1]!;
+}
+
+for (const [name, original] of Object.entries(shortcuts)) {
+  test(`Claude Code supersedes the complete ${name} instruction`, () => {
+    expect(upstream).toContain(original);
+    expect(replacement(original).length).toBeGreaterThan(0);
+  });
+}
+
+function claudeWorkflow() {
+  let body = upstream;
+  let remaining = flat(notes);
+  for (const original of Object.values(shortcuts)) {
+    body = body.replace(original, replacement(original));
+    remaining = remaining.replace(`"${original}" Instead: `, '');
   }
-  const text = flat(adapted);
-  expect(text).not.toContain('steps 1 to 3 happen in that message');
-  expect(text).not.toContain('write the short design doc as approved and go on to the plan');
-});
+  return body + ' ' + remaining;
+}
+
+for (const [host, workflow] of [
+  ['OpenCode', () => flat(adaptSkill('brainstorming', fixture('brainstorming')).content)],
+  ['Claude Code', claudeWorkflow],
+] as const) {
+  test(`${host}: both shortcuts review the saved file and the whole presentation before approval`, () => {
+    const text = workflow();
+    const gate = between(text, '## First-Reply Review', '## Question Review');
+    expectInOrder(gate, ['save the short design', 'Spec Self-Review', 'Adversarial Review', 'Question Review']);
+    expect(gate).not.toContain('Human Document Review');
+    expect(gate).toContain('even for an open question or a single recommendation');
+    expect(gate).toContain('question, assumptions, approach, proposal, and handoff');
+    expect(between(text, '4. Invoke', 'If the whole change fits')).toContain('First-Reply Review');
+    const oneWay = between(text, 'sensible way:', 'Specs are often incomplete');
+    const proposal = between(text, "**They didn't:**", 'If they tell you instead');
+    for (const route of [oneWay, proposal]) {
+      expectInOrder(route, ['complete First-Reply Review before showing',
+        'then present the reviewed version through Human Document Review']);
+    }
+    expect(oneWay).toContain("why the others don't fit");
+    expect(proposal).toContain("what they'd see and do");
+    for (const bypass of [
+      'steps 1 to 3 happen in that message', 'end with the short design itself',
+      "end with the design you'd build", "say so and I'll run with it",
+      'write the short design doc as approved and go on to the plan',
+      'write the short design doc as you stated it and go on to the plan',
+      'one-line opt-out offer',
+    ]) expect(text).not.toContain(bypass);
+  });
+
+  test(`${host}: exemptions distinguish direct builds from approval of exact edits`, () => {
+    const text = workflow();
+    const scope = between(text, 'Standalone one-file tools', '## First-Reply Review');
+    expect(scope).toContain('Standalone one-file tools with obvious defaults, changes shown whole, and explicit opt-outs require no design document or plan');
+    expect(scope).toContain('wait for approval of the exact change shown whole');
+    const hardGate = between(text, '<HARD-GATE>', '</HARD-GATE>');
+    expect(hardGate).not.toContain('Two exceptions.');
+    expect(hardGate).toContain('build a new standalone one-file tool with obvious defaults directly without prior approval');
+    expect(hardGate).toContain('substantive choices during active brainstorming still require Question Review');
+    const shown = between(text, 'If the whole change fits', "Two things aren't implementing");
+    expect(shown).toContain('ask for their yes');
+    expect(shown).toContain('no design doc and no plan');
+  });
+}
 
 test('Claude Code amendments are complete on their own', () => {
   const brainstorming = amendment('brainstorming');

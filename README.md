@@ -3,7 +3,7 @@
 Find blind spots in work, claims, and reasoning through independent cross-model
 review in OpenCode and Claude Code. `adversarial-audit` provides `/audit` and the
 shared workflow. The optional `superpowers-adversarial-audit` plugin adds automatic
-stages to Superpowers **7.0.2** brainstorming and writing-plans. In both hosts,
+stages to Superpowers **7.1.0** brainstorming and writing-plans. In both hosts,
 auditors run as OpenCode's `explore` agent on the models you choose, one after another.
 
 For design and plan authoring: write → self-review → independent audit → human
@@ -13,10 +13,18 @@ With the add-on, short designs receive self-review, audit, and human approval
 without a builder check; full designs complete Superpowers' builder check first.
 If scope grows from short to full, the expanded design needs its builder check, renewed review and
 approval. Both approved sizes hand off to writing-plans, including non-software work.
-Quick tasks, question opt-outs, and authorized throwaway spikes keep their document
-exemptions; choices actually presented during active brainstorming still need review.
-The first-message short-design shortcut saves and reviews the design before asking
-for approval; its combined approach/design presentation also receives question review.
+Quick, clear tasks and new standalone one-file tools with obvious defaults can
+proceed directly. A fix shown in full needs your approval of those exact edits
+but no separate design document or plan. Explicit question opt-outs and authorized
+throwaway spikes keep their exemptions. Substantive choices presented during
+active brainstorming still need review.
+
+The writer can present a short design in the first reply when there's one
+sensible approach and nothing open, or propose a default alongside a question
+when you didn't request brainstorming. Both routes require a saved, self-reviewed
+and audited design, then question review of the entire presentation. Planning
+waits for your approval of that reviewed file. Answering the question alone
+doesn't approve it; a change to the design triggers renewed review.
 
 The model driving the audit verifies each auditor's findings and recommendations
 independently and writes the final report. Auditors flag issues and suggest
@@ -37,7 +45,7 @@ both prerequisites**:
 {
   "$schema": "https://opencode.ai/config.json",
   "plugins": [
-    "github:obra/superpowers#v7.0.2",
+    "github:obra/superpowers#v7.1.0",
     "github:vorot93/adversarial-audit",
     "github:vorot93/adversarial-audit#main::path:plugins/superpowers-adversarial-audit"
   ]
@@ -47,6 +55,8 @@ both prerequisites**:
 OpenCode does not activate plugin dependencies automatically. The `::path:` target
 selects the second package from this same Git repository. The packages load TypeScript
 directly through OpenCode's Bun runtime; installation requires no compilation.
+Add-on **2.0.0** replaces support for 7.0.2. Update the Superpowers pin and
+the add-on together.
 
 For a local checkout, run `bun install --production` at the repository root.
 Configure its absolute directory for the base and its
@@ -75,7 +85,8 @@ Claude Code also installs and enables the declared dependencies:
 `adversarial-audit@adversarial-audit` and `superpowers@claude-plugins-official`. If
 the official marketplace is missing, add `anthropics/claude-plugins-official` first.
 The dependency uses that marketplace's Superpowers identity; a copy installed from
-another marketplace does not satisfy it. The amendments target Superpowers **7.0.2**.
+another marketplace does not satisfy it. Check that the installed Superpowers
+version is **7.1.0**; Claude Code hooks cannot check the loaded body.
 
 To update, run `claude plugin marketplace update adversarial-audit`,
 then run `claude plugin update <plugin-name>@adversarial-audit` for each installed
@@ -190,8 +201,8 @@ recorded separately; it neither claims auditor approval nor waives later questio
 
 The automatic Question Review stage loads the shared skill before brainstorming presentations of
 multiple explicit alternatives and every mandatory approaches discussion, including
-one viable approach with reasons others were rejected. Ordinary single suggestions,
-open questions, the lightweight upstream opt-out offer, and ordinary yes/no offers
+one viable approach with reasons others were rejected. Outside the combined
+first-reply designs, ordinary single suggestions, open questions, and yes/no offers
 of recon, a throwaway spike or the visual companion are exempt. Comparing substantive
 alternatives or their trade-offs triggers review. Loading the skill for a plan
 audit does not add review to its execution-method menu. A question audit may run
@@ -258,7 +269,7 @@ needs shortening.
 ## Integration and limits
 
 In OpenCode, the add-on checks each skill independently against the
-exact supported Superpowers 7.0.2 body, normalizing CRLF line endings. Package
+exact supported Superpowers 7.1.0 body, normalizing CRLF line endings. Package
 version is not checked: an identical skill body from another release also matches,
 even when that release's other skill does not. Changed or customized definitions
 retain their content with an **Audit integration unavailable** notice; missing
@@ -272,7 +283,7 @@ spliced into it: when `superpowers:brainstorming` or `superpowers:writing-plans`
 loads through the Skill tool or is typed as a slash command, the plugin adds an
 amendment that names the upstream steps it supersedes. There is no body check, so
 the stages are added for any Superpowers version, but the amendments are written
-against Superpowers 7.0.2 and may misdescribe the steps of other releases, earlier
+against Superpowers 7.1.0 and may misdescribe the steps of other releases, earlier
 or later.
 
 Claude Code re-attaches invoked skill bodies after compaction but not hook output,
@@ -307,7 +318,7 @@ routine-offer and nested-question clarifications.
   skill bodies and paths, `/audit`, and three reloads with Superpowers **7.0.2**,
   both with and without the add-on.
 - Claude Code **2.1.332** installed the add-on and both declared dependencies.
-  A local mock model endpoint received the full brainstorming and writing-plans
+  A local mock model endpoint received the then-current brainstorming and writing-plans
   amendments on typed commands and Skill-tool loads, and received the base
   dispatch reference on audit-skill load.
 - OpenCode **2.4.2** was registry-verified from a production-only tarball both
@@ -373,8 +384,8 @@ question status lines, report-save failure,
 routine-offer exemptions, paused enclosing document or question audits,
 compaction recovery, and oversized-context recovery; a round expiring (exit 124 or
 142) under the shipped reference, though expiry, session export, and resend
-were exercised manually during development; the Superpowers 7.0.2 first-message
-short-design shortcut; complete automatic Superpowers 7.0.2
+were exercised manually during development; either Superpowers 7.1.0 first-reply
+short-design shortcut; complete automatic Superpowers 7.1.0
 spec and plan authoring, audit, and handoff in either host; and renewed document
 audits after actual human edits or requested changes. The question-revision probe
 used a controller-authored instruction. Unit/package tests, registry checks, and
@@ -417,4 +428,4 @@ See [AGENTS.md](AGENTS.md) for maintenance and verification conventions and
 
 This project is licensed under [Apache-2.0](LICENSE). Superpowers instruction
 excerpts and fixtures are derived from Jesse Vincent's MIT-licensed Superpowers.
-See [NOTICE](NOTICE) and the [fixture attribution](tests/fixtures/superpowers-7.0.2/README.md).
+See [NOTICE](NOTICE) and the [fixture attribution](tests/fixtures/superpowers-7.1.0/README.md).

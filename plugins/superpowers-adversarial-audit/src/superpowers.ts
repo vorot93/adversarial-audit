@@ -8,15 +8,15 @@ export interface SkillAdaptation {
   reason?: string;
 }
 
-// Superpowers 7.0.2 bodies live only in attributed tests. Normalize only CRLF.
+// Superpowers 7.1.0 bodies live only in attributed tests. Normalize only CRLF.
 export const supportedHashes: Record<SupportedSkill, { baseline: string; transformed: string }> = {
   brainstorming: {
-    baseline: '15849caba06be88789f93da04dff79b040e26ce9a2bcdfe66c55d3ccf61d3046',
-    transformed: '7356e21bcb9a6d3231226da2a52a63b540d7fbbc948c703eb554dcc3be285fbc',
+    baseline: '1ac507da18e21e32f77f54956ff67c698efa9a309b3475d2b9635d4ea3084758',
+    transformed: 'c472ed237bfdfd108d29c241764005a61fe38c0e63a5783f21feaadef14c75e2',
   },
   'writing-plans': {
-    baseline: '1fa01b954171b1d2b8bc0208dfbc6a01edf8a2ca715d18f76f043952e37e744f',
-    transformed: 'fff3eb5c42adbe46ea14d78d99435b43ead47cc2231b4a9e95c48a5524e7f2a6',
+    baseline: '288d019457dac86663279fc2f6f7b1213b639b23d7476ef30184b1fe0f89b0b4',
+    transformed: 'afa36f7aa1c31d4a3387467f3be0537c5b32eeab2e49e3a84da49fe1b6a9d0cf',
   },
 };
 
@@ -25,22 +25,38 @@ const edits: Record<SupportedSkill, readonly (readonly [string, string])[]> = {
     [
       "If nothing is open when you write your first message and there's one\n"
         + 'sensible way, steps 1 to 3 happen in that message (see Your First\nMessage).',
-      "If nothing is open when you write your first message and there's one\n"
-        + 'sensible way, you may combine steps 1 to 3 only after the reviews in\n'
-        + 'Your First Message; this is not a document-stage exemption.',
+      'For either first-message short design, First-Reply Review replaces the\n'
+        + 'usual separate approach selection before writing. Mark your proposed\n'
+        + 'approach as your call until they approve the reviewed file.',
     ],
     [
-      'sensible way: end with the short design itself (the approach, a line on\n'
+      'end with the short design itself (the approach, a line on\n'
         + "  why the others don't fit, and the design in a few lines) and ask them\n"
         + '  to approve it. Their approval covers the approach and the design: write\n'
         + '  the short design doc as approved and go on to the plan.',
-      'sensible way: save the short design before Spec Self-Review and Adversarial\n'
-        + '  Review, then complete Question Review of the combined approach, design, and\n'
-        + '  handoff presentation before showing it. Then use Human Document Review to\n'
-        + '  request approval of the current saved design, with the approach, reasons\n'
-        + '  alternatives were rejected, short design, and audit report in the presentation.\n'
-        + '  Earlier conversational approval does not approve an unaudited document.\n'
-        + '  Only after that approval proceed to writing-plans as the HARD-GATE requires.',
+      'complete First-Reply Review before showing the approach,\n'
+        + "  why the others don't fit, and the short design in a few lines, then\n"
+        + '  present the reviewed version through Human Document Review.',
+    ],
+    [
+      'After your\n'
+        + "  question, end with the design you'd build if it were your call, so\n"
+        + '  they can take it whole: "If I were designing this myself, I would..."\n'
+        + "  then the design as they'd meet it: what they'd see and do (the page,\n"
+        + '  the command, the email) and the rules that matter, in up to 200-300\n'
+        + "  words on top of the rest of the message. If they've talked about how\n"
+        + '  it gets made, include your calls on that; otherwise leave the how\n'
+        + '  out. Then "If that\n'
+        + '  sounds right, say so and I\'ll run with it." If they say so, that\'s\n'
+        + '  their approval of the approach and the design: write the short design\n'
+        + '  doc as you stated it and go on to the plan.',
+      'If asking a\n'
+        + '  question, complete First-Reply Review before showing it alongside your\n'
+        + '  concrete default design, then present the reviewed version through Human\n'
+        + "  Document Review. Follow the question with what they'd see and do and\n"
+        + '  the rules that matter (up to 200-300 words); include how only if they\n'
+        + '  raised it. Request approval of the reviewed file, not just the default.\n'
+        + '  Accepting a proposal is not opting out.',
     ],
     [
       '3. Get their approval of that doc.',
@@ -49,7 +65,21 @@ const edits: Record<SupportedSkill, readonly (readonly [string, string])[]> = {
     ],
     [
       '## Look Before You Ask',
-      '## Question Review\n\n'
+      'Standalone one-file tools with obvious defaults, changes shown whole, and\n'
+        + 'explicit opt-outs require no design document or plan. Still wait for approval\n'
+        + 'of the exact change shown whole. Quick, clear tasks and authorized throwaway\n'
+        + 'spikes keep their document exemptions. Menus actually presented while\n'
+        + 'brainstorming is active still receive Question Review.\n\n'
+        + '## First-Reply Review\n\n'
+        + 'Before showing either first-message design, save the short design with\n'
+        + 'assumptions labeled, complete Spec Self-Review and Adversarial Review,\n'
+        + 'then complete Question Review of the entire proposed presentation:\n'
+        + 'question, assumptions, approach, proposal, and handoff (including the\n'
+        + 'file, report, and approval request), even for an open question or a single\n'
+        + 'recommendation. If their answer changes the design, repeat these reviews\n'
+        + 'on the revision before asking again. Only approval of the current reviewed\n'
+        + 'file allows planning; answering a question alone does not.\n\n'
+        + '## Question Review\n\n'
         + 'Throughout active brainstorming, including reentry, load the native\n'
         + '`adversarial-audit` skill before presenting a question or decision presentation\n'
         + 'that offers or compares two or more explicit alternatives, in a tool or prose.\n'
@@ -58,19 +88,16 @@ const edits: Record<SupportedSkill, readonly (readonly [string, string])[]> = {
         + "Follow the shared skill's question workflow for self-review, saved presentation,\n"
         + 'independent review, report, version matching, and explicit per-question overrides.\n'
         + 'Clean chain approval of a question permits presentation, not an answer or design approval.\n\n'
-        + 'Keep open questions and ordinary single recommendations or size suggestions;\n'
+        + 'Outside First-Reply Review, keep open questions and ordinary single\n'
+        + 'recommendations or size suggestions;\n'
         + 'they need no question audit unless they compare alternatives or are the mandatory\n'
         + 'approaches presentation. A comparison phrased as a confirmation and explicit\n'
-        + 'alternative sizes still trigger review. Do not invent weak alternatives. The\n'
-        + 'upstream one-line opt-out offer and ordinary yes/no\n'
+        + 'alternative sizes still trigger review. Do not invent weak alternatives. Ordinary yes/no\n'
         + 'offers of recon, a throwaway spike, or the visual companion need no question audit.\n'
         + 'If an offer compares substantive alternatives or their trade-offs, review it;\n'
         + 'the mandatory approaches presentation always requires review.\n'
-        + 'Quick-task, question opt-out, and throwaway-spike routes\n'
-        + 'retain their document-stage exemptions; menus actually presented while\n'
-        + 'brainstorming is active still receive Question Review. This stage includes builder\n'
-        + 'and audit clarifications, including questions needed by another question audit;\n'
-        + "follow the shared skill's enclosing-audit rules.\n"
+        + 'This stage includes builder and audit clarifications, including questions needed\n'
+        + "by another question audit; follow the shared skill's enclosing-audit rules.\n"
         + "It ends at the handoff to planning: writing-plans'\n"
         + 'execution-method menu is exempt. Reentry into brainstorming restores this stage.\n\n'
         + '## Look Before You Ask',
@@ -137,6 +164,13 @@ const edits: Record<SupportedSkill, readonly (readonly [string, string])[]> = {
         + 'rerun self-review and a fresh audit before renewed handoff. Only proceed to\n'
         + 'planning once the human approves the current written design.\n\n'
         + '<HARD-GATE>',
+    ],
+    [
+      'Two exceptions.',
+      'Scope: do quick, clear tasks or build a new standalone one-file tool with\n'
+        + 'obvious defaults directly without prior approval. Changes shown whole still\n'
+        + 'need approval; substantive choices during active brainstorming still require\n'
+        + 'Question Review.',
     ],
     [
       'After the design doc is approved, the next step is the plan: invoke\n'

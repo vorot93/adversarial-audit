@@ -13,7 +13,7 @@
     {
       "name": "superpowers-adversarial-audit",
       "source": "./plugins/superpowers-adversarial-audit",
-      "version": "1.0.0",
+      "version": "2.0.0",
       "description": "Automatic Adversarial Audit stages for Superpowers brainstorming and writing-plans."
     }
   ]
