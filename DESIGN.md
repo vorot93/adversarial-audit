@@ -182,8 +182,8 @@ hand off to writing-plans, including non-software work. The builder check's one
 question round does not limit material decisions from an audit. Quick tasks and
 new standalone one-file tools with obvious defaults can proceed directly. Showing
 the entire change replaces a written design and plan, but still requires approval
-of those edits. Explicit opt-outs and authorized spikes keep their document exemptions, while actual comparison
-presentations during active brainstorming still trigger question review. After
+of those edits. Explicit opt-outs and authorized spikes keep their document
+exemptions, while comparisons during active brainstorming still trigger question review. After
 handoff, direct human edits or requested changes require renewed self-review and a
 fresh audit.
 

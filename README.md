@@ -313,6 +313,18 @@ provider and model family.
 Earlier live auditor runs used the original combined plugin and predate the
 routine-offer and nested-question clarifications.
 
+- On OpenCode **2.5.1**, production-only audit tarballs integrated both Superpowers
+  **7.1.0** authoring skills with default and configured reviewers, alone and with
+  Ponytail **5.4.0** first or last. The native checker compared complete bodies,
+  exact paths, `/audit`, and three reloads. All seven Ponytail command records
+  and seven skill records matched a control without the add-on. Separately, real
+  `context` and `compaction` callbacks on synthetic events preserved the original
+  text and one full-mode Ponytail ruleset, with one Superpowers bootstrap for
+  top-level sessions and none for children. These checks used no model.
+- Claude Code **2.1.353** validated both manifests. Hook tests checked complete
+  amendments under `sh` and `dash`. Fresh OpenCode sessions interpreted both
+  hosts' first-reply instructions and exemption cases; this did not exercise
+  live Claude delivery or an end-to-end approval conversation.
 - The split packages were installed from one local Git repository on OpenCode
   **2.4.3**, using the root and `::path:` targets. Native checks compared full
   skill bodies and paths, `/audit`, and three reloads with Superpowers **7.0.2**,
