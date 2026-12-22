@@ -33,8 +33,11 @@ beforeAll(async () => {
     const destination = join(workspace, String(index));
     const checkout = join(destination, 'checkout');
     await mkdir(checkout, { recursive: true });
-    const common = ['package.json', 'index.js', 'src', 'LICENSE', 'NOTICE', 'hooks', '.claude-plugin'];
-    const files = index === 0 ? [...common, 'skills', 'README.md', 'DESIGN.md'] : common;
+    const common = ['package.json', 'index.js', 'src', 'LICENSE', 'NOTICE'];
+    // Include a test and the sibling manifest so their exclusion is observable.
+    const files = index === 0
+      ? [...common, 'skills', 'README.md', 'DESIGN.md', 'tests/package.test.ts', 'plugins/superpowers-adversarial-audit/package.json']
+      : common;
     for (const file of files) await cp(new URL(file, source), join(checkout, file), { recursive: true });
     await run([process.execPath, 'pm', 'pack', '--ignore-scripts', '--destination', destination], checkout);
     const archive = (await readdir(destination)).find(file => file.endsWith('.tgz'))!;
@@ -85,7 +88,7 @@ test('the two source-only tarballs register independently and compose with Super
   }
 });
 
-test('the packages exclude each other, Claude Code files, tests, and runtime host imports', async () => {
+test('the packages exclude each other, tests, and runtime host imports', async () => {
   expect(await readdir(new URL('skills/', packed[0]!))).toEqual(['adversarial-audit']);
   expect(await readdir(new URL('skills/adversarial-audit/references/', packed[0]!))).toEqual(['opencode.md']);
   expect((await readdir(new URL('src/', packed[0]!))).sort()).toEqual(['command.ts', 'index.ts', 'options.ts', 'skill.ts']);
@@ -94,7 +97,7 @@ test('the packages exclude each other, Claude Code files, tests, and runtime hos
   const transpiler = new Bun.Transpiler({ loader: 'ts' });
   for (const directory of packed) {
     const files = await readdir(directory);
-    for (const excluded of ['tests', 'dist', '.superpowers', '.claude-plugin', 'hooks', 'plugins']) expect(files).not.toContain(excluded);
+    for (const excluded of ['tests', 'dist', '.superpowers', 'plugins']) expect(files).not.toContain(excluded);
     expect(files).toContain('LICENSE');
     const source = new URL('src/', directory);
     for (const file of await readdir(source)) {

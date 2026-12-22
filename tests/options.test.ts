@@ -1,16 +1,33 @@
 import { expect, test } from 'bun:test';
 import { parseOptions } from '../src/options.js';
+import { renderConfiguration } from '../src/skill.js';
 import { configVectors } from './support/config-vectors.js';
 
 test('defaults are usable without a configured model mapping', () => {
   expect(parseOptions({})).toEqual({ ok: true, value: { reviewers: {}, maxRounds: 5 } });
 });
 
-for (const vector of configVectors.filter(v => v.options !== undefined)) {
-  test(`shared vector: ${vector.name}`, () => {
-    const result = parseOptions(vector.options);
+test('preserves punctuation in every reference component', () => {
+  const ref = 'p,=/team/r,=#hi,=';
+  expect(parseOptions({ reviewers: { 'a,=/w,=': ref } })).toEqual({
+    ok: true, value: { reviewers: { 'a,=/w,=': [ref] }, maxRounds: 5 },
+  });
+});
+
+for (const vector of configVectors) {
+  test(`configuration: ${vector.name}`, () => {
+    const { options } = vector;
+    const result = parseOptions(options);
     expect(result.ok).toBe(vector.valid);
-    if (result.ok) return;
+    if (result.ok) {
+      if (options && typeof options === 'object' && 'artifactDirectory' in options) {
+        const directory = String(options.artifactDirectory).trim();
+        expect(result.value.artifactDirectory).toBe(directory);
+        const block = renderConfiguration(result);
+        expect(JSON.parse(block.slice('## Configuration\n\n'.length)).artifactDirectory).toBe(directory);
+      }
+      return;
+    }
     const key = vector.errorKey!;
     expect(result.message.split('\n').some(line => line.startsWith(`${key}:`) || line.startsWith(`${key}.`))).toBe(true);
   });

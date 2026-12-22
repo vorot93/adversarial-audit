@@ -10,10 +10,8 @@ export type OptionsResult =
   | { ok: true; value: AuditOptions }
   | { ok: false; message: string };
 
-// Commas and `=` are excluded because Claude Code joins list options with commas
-// and writes each reviewers entry as `writer=reviewer`.
-const author = z.string().regex(/^[^\s/#,=]+\/[^\s#,=]+$/);
-const reviewer = z.string().regex(/^[^\s/#,=]+\/[^\s#,=]+(?:#[^\s#,=]+)?$/);
+const author = z.string().regex(/^[^\s/#]+\/[^\s#]+$/);
+const reviewer = z.string().regex(/^[^\s/#]+\/[^\s#]+(?:#[^\s#]+)?$/);
 // A chain is one reviewer or an ordered list; an exact repeat is rejected.
 const chain = z.preprocess(
   value => (typeof value === 'string' ? [value] : value),

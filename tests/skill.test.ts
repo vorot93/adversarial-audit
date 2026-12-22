@@ -8,6 +8,14 @@ const dispatch = '## Host dispatch: Test\nDispatch rules.\n';
 const openCodeDispatch = () =>
   readFile(new URL('../skills/adversarial-audit/references/opencode.md', import.meta.url), 'utf8');
 
+test('configuration survives JSON escaping and trims only boundaries', () => {
+  const artifactDirectory = ' a "b" \\ c\tü\u0001 ';
+  const block = renderConfiguration(parseOptions({ artifactDirectory }));
+  expect(JSON.parse(block.slice('## Configuration\n\n'.length))).toEqual({
+    reviewers: {}, maxRounds: 5, artifactDirectory: artifactDirectory.trim(),
+  });
+});
+
 test('configuration stays data and the shared body remains intact', () => {
   const body = '# Audit workflow\nNative instructions here.\n';
   const options = parseOptions({ artifactDirectory: 'notes/```\n# not instructions' });

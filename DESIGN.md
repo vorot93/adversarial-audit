@@ -10,30 +10,12 @@ remedies. The writer checks those against primary evidence, including the human'
 actual answers, because the context it supplied can carry its own mistakes.
 Accepting a defect does not require accepting the reviewer's recommendation. The
 writer formulates justified changes itself; the outcome table records blocking
-disagreements that remain. The hosts provide the execution and delivery:
+disagreements that remain.
 
-- In OpenCode, OpenCode owns subagent execution, permissions, session continuation,
-  interruption, and completion notices. The writer retains the pending round and
-  matches the notice to it before continuing. Dispatch acknowledgement gives the
-  session identity; it does not establish a completed assessment.
-- In Claude Code, Claude Code owns background execution, completion notices, and its
-  permission prompts; OpenCode owns the auditor session and its history (`-s`,
-  `session export`). The writer composes those native commands from the dispatch
-  reference. Round work files are report evidence, not state: delivery checks read
-  OpenCode's own session rather than a plugin-maintained record.
-
-The Claude Code reference separates prompt delivery from completed assessment.
-Every result, including an exit-0 reply, is checked against its native session
-export, limited to the auditor-session messages that follow the matching prompt. A
-completed message can be an intermediate tool step, so the writer checks final
-termination, the end-of-turn record, errors, tool state, and the complete assessment
-together. Only a still-running dispatch command is awaited: once the client stops,
-no completion notice comes, so incomplete or uncertain completion uses the shared
-Failed-member pause, not a format-repair follow-up. Export reading adds no auditor
-round. These are writer instructions, not a new transcript parser or execution state
-machine: the reference's `jq` command only projects export fields (dropping bulky
-tool output so every-round checks fit the writer's context), and the writer still
-matches the round and judges completion.
+OpenCode owns subagent execution, permissions, session continuation,
+interruption, and completion notices. The writer retains the pending round and
+matches the notice to it before continuing. Dispatch acknowledgement gives the
+session identity; it does not establish a completed assessment.
 
 This boundary deliberately excludes a custom audit runner, reconstructed history,
 response-delivery protocol, audit-state store, or extra filesystem/permission
@@ -86,25 +68,18 @@ recon, spike and visual-companion offers are permission requests, not substantiv
 alternative comparisons. Actual comparisons still require review; mandatory
 approaches presentations always do.
 
-The shared body is host-neutral: it names no OpenCode tool, agent, or context
-block. Each host appends its own dispatch reference
-([`references/opencode.md`](skills/adversarial-audit/references/opencode.md) for
-OpenCode,
-[`references/claude-code.md`](skills/adversarial-audit/references/claude-code.md)
-for Claude Code), which owns writer identification, the model catalog, and the
-auditor call mechanics, including the `explore` auditor agent. Because compaction
-can keep the body but drop appended context, the body tells the writer to reload
-the skill once and otherwise stop before dispatch.
+The [OpenCode dispatch reference](skills/adversarial-audit/references/opencode.md)
+owns writer identification, model catalog lookup, and the mechanics of calling
+the `explore` agent. If the reference or configuration is missing, the shared
+workflow tells the writer to reload the skill once and stop before dispatch if
+either is still missing.
 
 OpenCode's renderer preserves the supplied body byte-for-byte and appends the
 dispatch reference and validated configuration. The add-on appends registry
-status only when installed. Claude Code cannot change a skill body, so
-[`hooks/audit-context`](hooks/audit-context) adds the
-reference and configuration as hook context when the Skill tool loads the shared
-skill. Configuration JSON is readable data, not a prompt-security boundary. Invalid
-settings remain visible as a correction request so the writer can explain the
-problem instead of losing the skill or using defaults. Artifact paths are resolved
-by the writer, which has the relevant project context.
+status only when installed. Configuration JSON is readable data, not a
+prompt-security boundary. Invalid settings remain visible as a correction
+request so the writer can explain the problem instead of losing the skill or
+using defaults. The writer resolves artifact paths using the project context.
 
 OpenCode's `/audit` command appends its loading instruction to the native prompt
 rather than prepending or rebuilding it: attachment mention offsets must remain
@@ -132,30 +107,14 @@ authorship. Actual drafting contributions that predate or occur outside the
 audit count when checking reviewer independence. The chain, like other audit
 state, is writer-owned conversation context, not plugin state.
 
-## Two validators, one vector set
+## Configuration
 
-The configuration contract is validated twice: zod in [`src/options.ts`](src/options.ts)
-for OpenCode, and the hook's POSIX shell and awk for Claude Code, where no JavaScript
-runtime is guaranteed. Both render the same `## Configuration` block, or an error
-block that requests correction instead of falling back to defaults. One vector file,
-[`tests/support/config-vectors.ts`](tests/support/config-vectors.ts), drives both
-test suites, and valid vectors must render byte-identical blocks. Claude Code joins
-list options with commas and writes each reviewer entry as `writer=reviewer`, so
-writers and reviewers exclude commas and `=` in both hosts. Repeated Claude Code
-entries with the same writer form a chain in entry order, and both hosts render every
-value as a JSON array, including a chain of one. Error wording is
-host-specific; the shared contract is the block shape and the named key.
-Round limits share JavaScript's positive safe-integer range; the shell validator
-compares decimal lengths and digits rather than rounding through awk's numbers.
-
-Whitespace follows ECMAScript's `\s`/`trim` set in both hosts. The C-locale hook
-matches complete UTF-8 sequences explicitly: locale-dependent character classes
-would silently accept invisible separators or resolve a different artifact path.
-Before JSON escaping for transport, every hook context is bounded to 10,000 UTF-8
-bytes, conservatively within Claude Code's character cap. Overflow replaces the
-whole context with a correction notice; partially delivered dispatch instructions
-or settings must not be mistaken for usable context. This is a delivery guard,
-not enforcement of the writer's response to the notice.
+OpenCode supplies structured options. [`src/options.ts`](src/options.ts) validates
+them with Zod and normalizes every reviewer chain to an ordered array, including
+a chain of one. Commas and `=` are literal characters in model references: the
+object keys and array boundaries already separate writers and reviewers.
+Whitespace follows ECMAScript's `\s`/`trim` set. It invalidates model references
+and is removed only at the boundaries of artifact paths.
 
 ## Adapt only known skill bodies
 
@@ -206,23 +165,6 @@ their original bytes beneath an unavailable notice. Missing skills are not creat
 Independently authored golden bodies catch errors in both edit selection and the
 resulting workflow. Full upstream bodies stay in attributed test fixtures; runtime
 code carries only hashes and edit excerpts.
-
-Claude Code loads the add-on with native plugin dependencies for the same-marketplace
-base and `superpowers@claude-plugins-official`. The add-on deliberately skips the body
-check. Claude Code cannot rewrite another plugin's skill, so the add-on's
-[`hooks`](plugins/superpowers-adversarial-audit/hooks/) add an amendment beside the
-untouched upstream body when either skill loads or is typed. Typed commands use
-native command matchers; Skill-tool loads use the qualified name from the hook
-input. Nothing is spliced, so an upstream change cannot be silently corrupted;
-at worst the amendment's "supersedes" statements no longer match the steps they
-name. The hook sees only the qualified skill name, never
-the body or its path, so a check would cost an extra writer step on every load. The
-risk is accepted: the amendments are written against Superpowers 7.1.0 and must be
-reviewed on each Superpowers release. Each amendment is framed as this plugin's
-workflow amendment to the just-loaded skill, because Claude Code ignores added
-context that reads like an injection, and it points to the shared skill for every
-audit rule. A stage-parity test holds the amendments and the OpenCode goldens to
-the same stage strings, so the hosts cannot drift silently.
 
 Each registry replay computes status from its current sources. An optional
 adaptation failure is isolated to that skill, while shared-asset and core

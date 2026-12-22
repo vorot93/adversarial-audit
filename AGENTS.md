@@ -4,9 +4,8 @@
 
 Read [README.md](README.md) for user behavior and [DESIGN.md](DESIGN.md) for
 architectural boundaries. The shared audit skill is the workflow source of truth.
-Preserve writer-led review, ordinary host-native auditor calls (a native subagent
-call in OpenCode, `opencode run` from the Bash tool in Claude Code), self-review,
-and human approval. Historical process plans are not requirements for a custom
+Preserve writer-led review, native OpenCode subagent calls, self-review and
+human approval. Historical process plans are not requirements for a custom
 orchestrator.
 
 Keep these documents evergreen: record non-obvious constraints and decisions,
@@ -25,10 +24,9 @@ optional and must resolve to that external directory if used.
   verification. To refresh direct versions, use `bun add zod@latest yaml@latest` and
   `bun add -d @opencode/plugin@latest typescript@latest @types/bun@latest @types/json-schema@latest`.
   `bun.lock`, `node_modules/`, and tarballs remain untracked.
-- `bun run test:claude` validates both manifests and needs the `claude` CLI; it may
-  warn about missing icons. The npm `files` lists keep the sibling plugin and
-  Claude Code-only assets (`skills/audit`, `references/claude-code.md`, `hooks/`)
-  out of the OpenCode packages.
+- Keep explicit npm `files` lists so each package excludes its sibling and tests.
+  Preserve the configuration vectors in `tests/support/config-vectors.ts`,
+  including ECMAScript whitespace, literal punctuation and path escaping.
 - Use strict NodeNext TypeScript and type-only host imports. Bun resolves the
   `.js` imports in source/tests to TypeScript; package checks must also exercise
   that resolution outside the checkout, with only production dependencies.
@@ -57,21 +55,16 @@ optional and must resolve to that external directory if used.
 - When changing package layout, verify the root and `::path:` Git targets against
   the same commit and in dependency order. A successful `plugin add` only proves installation; use the
   native checker to verify activation.
-- Claude Code's `plugin update` compares only the version string: a new commit
-  under an unchanged version is reported current and keeps the old cached copy.
-  For a changed plugin, bump its `package.json`, `.claude-plugin/plugin.json`,
-  and marketplace entry together. Uninstalling to force a refresh clears the
-  plugin's saved `pluginConfigs` options.
 
 ## Changing instructions or adaptations
 
 - Use native tools and public OpenCode v2 documentation at
   `https://opencode.ai/v2/docs/` for host contracts.
-- The shared skill's YAML frontmatter is the single metadata source: Claude Code
-  reads it natively, and OpenCode registration strips it and takes `description`
-  from it. Rendered bodies must never include frontmatter. Do not duplicate the
-  skill's templates in the command or adapters, or trim supplied body bytes while
-  adjusting renderer separators.
+- The shared skill's YAML frontmatter is the single metadata source. OpenCode
+  registration strips it and takes `description` from it. Rendered bodies
+  must never include frontmatter. Do not duplicate the skill's templates in the
+  command or adapters, or trim supplied body bytes while adjusting renderer
+  separators.
 - Author expected transformed bodies independently of the adapter. Review complete
   golden and snapshot diffs as instructions before changing output hashes.
   Fixture reads strip leading frontmatter and normalize CRLF; native transforms
@@ -96,104 +89,17 @@ optional and must resolve to that external directory if used.
 - Check replay and disposal as well as initial registration. Native `editor.add`
   replaces an existing skill ID, including across transforms; the registry double
   models ordered replay and host-owned disposal, not auditor execution.
-- Change a stage in both hosts together: in `plugins/superpowers-adversarial-audit/`,
-  the OpenCode edit pairs are in `src/superpowers.ts` and the Claude Code amendments
-  in `hooks/`.
-  `tests/stage-parity.test.ts` holds both to the same stage strings. Review each
-  amendment as instructions beside the upstream skill: its "supersedes" quotes must
-  name real upstream steps, so recheck them on every Superpowers release.
-  Route assertions must match operative amendment text, not superseded quotations;
-  check the active-brainstorming menu safeguard in both hosts even on routes exempt
-  from document review.
-
-## Claude Code host traps
-
-- Claude Code exposes no skill body or path to hooks and cannot rewrite another
-  plugin's skill, so the add-on adds context beside loads. A Skill-tool load
-  fires PostToolUse with a fully qualified `tool_input.skill`
-  (`superpowers:writing-plans`, `adversarial-audit:adversarial-audit`). `Skill(...)`
-  and `Skill(skill:...)` filters did not match in Claude Code 2.1.332; route on the
-  hook input. A typed slash command fires UserPromptExpansion instead, never
-  PostToolUse, with `command_name`
-  qualified even when typed bare. SessionStart input carries `source`.
-  The hook reads fields by key path (`tool_input.skill`), never by bare key name: other
-  objects in the input, such as `tool_response`, can carry a key of the same name.
-- Bare `/audit` resolves only for the skill form (`skills/audit/SKILL.md` with
-  `disable-model-invocation: true`), not a legacy `commands/audit.md`. Its body must
-  name `adversarial-audit:adversarial-audit`; referring to the plugin without the
-  qualified name led models to reload the `audit` command instead.
-- `userConfig` values reach hooks as `CLAUDE_PLUGIN_OPTION_<KEY uppercased>`: a
-  `multiple` list comma-joined in entry order (repeated `reviewers` writers form a chain), a number as its decimal string. Unset options are not
-  exported at all, even with a manifest `default`, so `hooks/audit-context` applies
-  defaults. For a `--plugin-dir` probe, pass options with
-  `--settings '{"pluginConfigs":{"adversarial-audit@inline":{"options":{…}}}}'`.
-- Claude Code reads only `hookSpecificOutput.additionalContext` with the firing
-  `hookEventName`, capped at 10,000 characters, and only from a `hooks.json` with a
-  top-level `hooks` wrapper. Keep the hook's 10,000-byte guard on decoded context,
-  before JSON transport escaping; oversized settings or assets produce a complete
-  correction notice. Frame added context as this plugin's workflow material:
-  text that reads like an injection is ignored. Quote `${CLAUDE_PLUGIN_ROOT}` in hook
-  commands; `${CLAUDE_PLUGIN_ROOT}` is not set in the writer's Bash tool calls.
-- Both hooks must exit 0 on every path: a failing UserPromptExpansion hook can
-  block the authoring command. Keep them to POSIX `sh` and stock utilities, committed
-  with mode 755. `/bin/sh` may be bash locally, so run `AUDIT_HOOK_SHELL=dash
-  bun test tests/hook.test.ts` after changing them. Keep the hook input, content, and
-  option values in pipes and awk: dash 0.5.13 in the C locale corrupts non-ASCII
-  bytes on assignment (it inserts `0x81` escape bytes), and typed prompts carry the
-  user's own text. C-locale `[[:space:]]` is ASCII-only; keep complete UTF-8
-  whitespace matches aligned with ECMAScript's `\s`/`trim` through the shared
-  configuration vectors.
-- `opencode run` waits for end of input on a non-terminal stdin, and Claude Code's
-  Bash stdin may never close, so a run without `< /dev/null` can stall before creating
-  its session. Redirect it in every shipped, test, and probe command.
-- `opencode run -s` creates a session for a new `ses`-prefixed ID and continues an
-  existing one; the default output format prints only the reply, not the session ID.
-  Dispatch in the background with an explicit Bash `timeout: 1860000`, allowing
-  the 30-minute shell limit to expire first. Unattended text-prompt `claude -p`
-  runs otherwise stop background commands after 10 minutes; backgrounding alone
-  does not remove that limit. A host stop need not return shell exit 124 or 142:
-  inspect delivery through session export before considering a resend.
-- CLI exit 0 and nonempty output do not establish a completed assessment. Check the
-  session export even on the ordinary reply path. OpenCode 2.2.5 CLI exports are
-  top-level `info`/`messages`, not the HTTP route's `data` wrapper; tool-call messages
-  have `time.completed` too. Require the final assistant message's normal `stop`
-  finish, a following `idle` record with `outcome: "succeeded"`, settled tool
-  `state.status` (`completed` or `error`; both still say `executed: false`), no
-  message errors, and a complete answer. A settled tool `error` (such as a missing
-  path) is routine, and auditors recover from it: weigh recovery and stated coverage
-  rather than rejecting the round, so the summary keeps each errored call's name,
-  input, and message. A missing `idle` refuses the round; it does not prove the
-  auditor is still running. Unknown metadata requires clarification. Keep
-  export reads and waiting distinct from counted format repair; a killed client does
-  not prove the host-owned auditor stopped, and it sends no completion notice.
-- `opencode session export` (2.2.5) to a pipe silently truncates large exports at
-  a varying 64 KiB multiple with exit 0; a file redirection is complete. Export to a
-  file, and treat a `jq` parse error as an incomplete export. The every-round
-  export summary uses `jq` so bulky tool output stays out of the writer's context;
-  the hook tests run the reference's `jq` command against
-  `tests/fixtures/opencode-2.2.5-export.json` and need `jq` installed. Keep the
-  fixture's shape in step with real exports when OpenCode changes it.
-- The reference shares the hook's 10,000-byte budget with rendered `reviewers`
-  mappings (about 160 bytes per writer with three reviewers). A hook test requires
-  six writers' chains plus an artifact directory to fit within 9,500 bytes; shorten
-  the reference rather than relaxing it.
-- A non-interactive `opencode run` auto-rejects an OpenCode `ask` permission (stderr
-  "auto-rejecting"); the tool call fails and the model continues, so `ask` needs no
-  user configuration. An apparent hang on one is the stdin stall above. Rejection
-  blocks only that tool call: a live probe's auditor read the rejected file through
-  its shell, so keeping credentials out of review stays an instruction.
-- Claude Code permission rules prompt for or block command substitution and output
-  redirections, especially into an artifact directory outside the project. The
-  dispatch therefore attaches the round prompt with `opencode run -f` (which reads
-  files outside the project) instead of substituting it, and the reference gives a
-  fallback for denied redirections: the writer saves the reply or session export
-  with its Write tool. Read complete output before checking delivery; a failed
-  evidence save is not evidence that the auditor never received the prompt.
+- Maintain stage edits in `plugins/superpowers-adversarial-audit/src/superpowers.ts`.
+  Check the authoring routes and scripted handoffs in `tests/authoring.test.ts`
+  alongside the complete transformations in `tests/superpowers.test.ts`. Keep
+  the active-brainstorming menu safeguard even on routes exempt from document
+  review.
 
 ## Native verification
 
-OpenCode 2.4.2's native `subagent` tool returns a `sessionID` immediately and
-delivers the result as a synthetic `background-result` that wakes the writer.
+Record `opencode --version` for every native check. The native `subagent`
+tool returns a `sessionID` immediately and delivers the result as a synthetic
+`background-result` that wakes the writer.
 Allow for an idle writer turn between dispatch and that notice. The dispatch
 tool completing is not an auditor completion check; confirm the matching notice
 and report, and check continuation uses the same child session.
@@ -249,5 +155,4 @@ working directory rather than passing `run --dir`, which OpenCode 2.2.1 rejects.
 The expected CLI failure alone proves nothing: inspect the
 checker result. Retain credential-free evidence for live verification, then remove
 disposable databases, caches, and unpacked installs. Never ship test fixtures in
-the npm package (`files` lists only runtime paths). A Claude Code install is a copy
-of the whole repository, so it contains `tests/fixtures`; that is accepted.
+either npm package.
