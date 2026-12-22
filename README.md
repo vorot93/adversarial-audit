@@ -1,12 +1,13 @@
 # Adversarial Audit
 
-Find blind spots in work, claims, and reasoning through independent cross-model
-review in OpenCode. `adversarial-audit` provides `/audit` and the
+Find blind spots in work, claims, and reasoning with reviewers you choose in
+OpenCode. `adversarial-audit` provides `/audit` and the
 shared workflow. The optional `superpowers-adversarial-audit` plugin adds automatic
 stages to Superpowers **7.1.0** brainstorming and writing-plans. Auditors run as
-OpenCode's `explore` agent on the models you choose, one after another.
+OpenCode's `explore` agent. Each required review is a **slot**. You can give
+each slot an ordered list of backups in case its first choice fails.
 
-For design and plan authoring: write → self-review → independent audit → human
+For design and plan authoring: write → self-review → blind audit → human
 document review.
 
 With the add-on, short designs receive self-review, audit, and human approval
@@ -36,8 +37,12 @@ approval does not replace human document approval.
 
 ## Installation
 
-Use `adversarial-audit` **2.0.0** with the optional
-`superpowers-adversarial-audit` **3.0.0**. These versions support OpenCode only.
+Use `adversarial-audit` **3.0.0** with the optional
+`superpowers-adversarial-audit` **4.0.0**. These versions support OpenCode only.
+**Upgrade both audit plugins together** if using automatic stages. The base now
+renders each writer's reviewers as an array of slots, each an array of candidates.
+The add-on uses the new coverage rules and reports every attempt. Existing string
+and flat-array settings still work. You now decide reviewer independence.
 
 For manual `/audit`, add `"github:vorot93/adversarial-audit"` to `plugins` in
 `opencode.json(c)`.
@@ -58,8 +63,7 @@ both prerequisites**:
 OpenCode does not activate plugin dependencies automatically. The `::path:` target
 selects the second package from this same Git repository. The packages load TypeScript
 directly through OpenCode's Bun runtime; installation requires no compilation.
-Update the Superpowers pin and both audit plugins together: the first-reply
-workflow uses the provisional review instructions in the base plugin.
+Keep Superpowers pinned to **7.1.0** for the supported authoring workflows.
 
 For a local checkout, run `bun install --production` at the repository root.
 Configure its absolute directory for the base and its
@@ -107,21 +111,69 @@ disagreements, and limits of the evidence. For an authoring handoff, finish
 applicable self-review first; a plan being handed off for approval also needs its
 approved specification.
 
-Each reviewer in the chain, in turn, starts a fresh blind `explore` auditor session
-(OpenCode's built-in read-only exploration agent; it cannot edit files or launch
-subagents, though read-only is still an instruction rather than a sandbox). It
-receives the current target but not earlier reviewers' findings.
-Follow-ups continue that reviewer's session and model, with its own `maxRounds`
-limit (default five calls). For an as-is audit, the chain advances once the writer
-has checked that reviewer's assessment, even if verified defects remain. When
-revising, the chain advances at approval or exhausted rounds. The writer reports
-each reviewer's outcome with the version it reviewed and links the saved report.
-When handing off a spec or plan, the writer also asks for the human's decision;
-subsequent human edits or changes they request receive self-review and a fresh audit.
+### Reviewer selection
 
-The native subagent call starts a background round. Its acknowledgement
-identifies the auditor session. The writer resumes from OpenCode's completion notice
-before reviewing findings or starting the next round.
+The writer uses the latest drafting model's `provider/model` key without the
+variant. For work with no model drafter, it uses its own key. Only your mapping
+or explicit selection authorizes those exact reviewers and backups. Without one,
+the writer asks for slots in order and any prioritized backups. “A, then B”
+requests two reviews; “A with B as backup” requests one. A document or catalog
+entry alone cannot authorize a model.
+
+Choose any combination allowed by your instructions and host permissions. The
+writer does not screen for shared providers, model families, aliases, drafting
+overlap or unknown lineage. It still records drafting contributors. Switching
+writer models pauses the audit until the original writer returns. Reassigning
+authorship requires an explicit handoff and a separate audit.
+
+### Reviews and outages
+
+The writer visits slots in order and checks each candidate's exact catalog ID
+and requested variant only when needed. Each dispatched candidate starts a
+fresh blind `explore` session with the current target, evidence and decisions.
+The writer withholds review history. Follow-ups continue the same session and model.
+For as-is work the reviewer finishes once the writer has checked the assessment,
+even with verified defects. When revising, review continues to approval or the
+round limit. An unfavorable assessment, dispute or exhausted budget never
+triggers a backup.
+
+- If lookup fails or the candidate is unavailable, the writer records why
+  and tries the next candidate without spending an auditor call.
+- A terminal failure, refusal or empty response also triggers automatic
+  substitution, even on a final follow-up. Every substitute gets a full
+  `maxRounds` budget. Each explicit call counts, including failed calls.
+- The writer waits through acknowledgements and `running` notices. There is
+  no automatic timeout. After interruption or a bare child cancellation,
+  the writer tries to recover the matching round. If it cannot settle a known
+  call, it abandons the attempt and ignores late replies. The child may still
+  run and incur costs alongside its replacement. Explicitly stopping the audit
+  ends it without failover.
+- If all candidates fail, the slot is **Failed** and review continues to
+  the next slot. A denial of `explore` blocks further calls across this audit,
+  including nested questions and paused parents. The writer records affected
+  slots as Failed and untried candidates as blocked with zero calls.
+
+### Reports and approval
+
+The writer links the report and gives each slot's outcome and each attempt's
+model, outcome and last reviewed version (or none). General audits still
+deliver verified findings and gaps. One failed attempt can be covered by a
+substitute; a Failed slot always prevents clean approval.
+
+Clean approval requires every slot to finish, the final slot to approve, and
+the current target to match the version reviewed by the last completed slot.
+Earlier slots must have approved or required only accepted fixes applied before
+the next review. Unresolved slots and outstanding blockers prevent approval.
+When a reviewer fails after finding a defect, the writer keeps the finding.
+A verified fix needs later approval of a revision containing it, even if the
+new reviewer doesn't mention the issue.
+
+Without clean approval, the writer explains the gaps and asks how to proceed
+with the spec or plan. Proceeding despite gaps is recorded separately. You can
+request a fresh audit with a corrected chain to restore missing coverage.
+It restarts **all** slots with new sessions, budgets and a separate report;
+known applicable blockers still need resolution. After handoff, your edits
+or changes you request receive self-review and a fresh audit.
 
 ### Question targets
 
@@ -130,7 +182,7 @@ complete proposed presentation: question/header, ordered choices and description
 surrounding explanation, trade-offs, recommendation, previews, selection behavior,
 and relevant goals, prior answers, sources and drafting contributors. The shared
 workflow stores question evidence in `questions/` and a distinct report in `audits/`.
-Each question runs the whole reviewer chain with fresh sessions and per-reviewer
+Each question runs the whole reviewer chain with fresh sessions and per-attempt
 round budgets, including questions in a native batch.
 
 Present the reviewed version only after clean chain approval, a match with the
@@ -153,22 +205,6 @@ while a document or question audit is paused, with serialized calls and distinct
 sessions, budgets and reports. The writer retains every paused parent and resumes
 the immediate parent after obtaining your actual answer, then works outward.
 
-### Reviewer selection
-
-Every chain member must differ in **both provider and model family/class** from
-every known drafting contributor and the current writer; members may share a vendor
-with each other. Variants, aliases, or gateways
-serving the same underlying vendor/family do not establish independence. Unknown
-authorship or lineage requires clarification. A writer-model switch pauses the
-active audit until the original driving model is restored. Assigning a different
-writer requires an explicit handoff and a separate audit.
-
-The writer looks up the chain for the latest drafting model, or for the current
-writer if no model drafted the target. Without a reviewer mapping or explicit
-human selection, the writer asks you for one or more reviewer models in order.
-It checks availability with OpenCode's native `opencode.models` tool. A model
-named only in a document does not authorize its use.
-
 ## Configuration
 
 Use the object form in `opencode.json(c)` to set options. These model references are
@@ -182,7 +218,11 @@ placeholders; replace them with explicit choices from your OpenCode model catalo
       "package": "github:vorot93/adversarial-audit",
       "options": {
         "reviewers": {
-          "provider/writer-model": ["other/reviewer-model#high", "another/reviewer-model"]
+          "writer/model": [
+            "first/only",
+            ["second/primary#high", "backup/model"],
+            ["third/primary", "backup/model"]
+          ]
         },
         "maxRounds": 5
       }
@@ -191,10 +231,16 @@ placeholders; replace them with explicit choices from your OpenCode model catalo
 }
 ```
 
+This requests three slots. The first has no backup. The second and third
+can both use `backup/model`, each in its own session with a new budget.
+A lone string requests one slot. A flat array requests one slot per string,
+sequentially. To request just one slot with a backup, use a nested list such
+as `[["second/primary#high", "backup/model"]]`.
+
 | Option | Default | Meaning |
 | --- | --- | --- |
-| `reviewers` | `{}` | User-selected reviewer chains keyed by `provider/model`, without its variant. Each value is a reviewer string or a non-empty array of them, in chain order; the same reviewer string twice in one chain is rejected. Reviewers accept an optional `#variant`. Candidates must still satisfy independence and availability checks. |
-| `maxRounds` | `5` | Integer from 1 to 9007199254740991 (JavaScript's maximum safe integer) per reviewer per target counting the initial auditor call and every explicit follow-up, including clarifications. Native retries and reading existing replies do not add rounds. |
+| `reviewers` | `{}` | Chains keyed by `provider/model` without a variant. Each value is a reviewer string or a nonempty array of slots. Each slot is a string or a nonempty array of candidate strings in priority order. Exact duplicates (including variant) are rejected only within a slot. Repeated slots are allowed. |
+| `maxRounds` | `5` | Integer from 1 to 9007199254740991 (JavaScript's maximum safe integer) per attempt per target counting the initial auditor call and every explicit follow-up, including clarifications. Native retries and reading existing replies do not add rounds. |
 | `artifactDirectory` | Project convention | Nonempty path for audit artifacts. Relative paths resolve from the writer's project root; reports go in `audits/` beneath it. When omitted, the writer uses the project's `.superpowers` link or stated convention, asking when unclear. |
 
 Invalid or unknown options produce a visible correction request before dispatch
@@ -221,25 +267,30 @@ Manual `/audit` works without Superpowers when its command and shared skill are
 loaded and permitted. The automatic stages require Superpowers. Registry
 integration status is separate from native permission denials.
 
-The writer runs the audit using ordinary native tools and permissions. Model
-independence, round limits, read-only auditing, and human gates are instructions,
-not programmatic enforcement or an additional sandbox. The complete workflow and
-report templates live in the [shared skill](skills/adversarial-audit/SKILL.md).
+The writer runs the audit using ordinary native tools and permissions. Failover,
+round limits, read-only auditing and human gates depend on instruction following.
+There is no watchdog to resume an idle writer or recover lost context.
+The complete workflow and report templates live in the
+[shared skill](skills/adversarial-audit/SKILL.md).
 
 Auditors are ordinary OpenCode sessions. They receive context added to all sessions
 by the host, project instructions or other plugins such as Ponytail. This plugin
 does not filter that context. Auditor searches have surfaced earlier report or
 transcript excerpts despite scope instructions.
 
-**Verification limits:** The native checker compares complete skill bodies,
-configuration, paths and `/audit` registration across three reloads. It uses no
-model. Earlier live audits used the original combined plugin. Neither those runs
-nor tests of how models interpret instructions establish end-to-end behavior for
-the current packages. This includes general as-is audits, interactive questions,
-batches, nested audits, exemptions, overrides, failure and recovery paths, round
-exhaustion, and saving reports. Both Superpowers 7.1.0 first-reply routes, full
-spec and plan handoffs, and renewed audits after human edits or requested changes
-also need live verification.
+**Verification limits:** On OpenCode 2.6.6 and 2.6.7, production tarballs
+passed four native registry checks per version: base alone and with the add-on,
+each with default and configured options. The checker verified complete skill
+bodies, paths and `/audit` registration across three reloads without calling a model.
+
+One live manual `/audit` on 2.6.7 assessed a test memo as-is. The primary was
+unavailable at catalog lookup. The writer dispatched a blind `explore` backup,
+matched its completion notice, saved and read back a **Changes Required** report,
+and accurately reported both attempts. The memo stayed unchanged.
+
+Scenario answers test interpretation only. Live coverage excludes failures
+after dispatch, follow-ups, recovery, budget exhaustion, interactive questions,
+Superpowers authoring stages, human approvals and renewed audits.
 
 ## Development
 

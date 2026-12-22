@@ -1,23 +1,21 @@
 ---
 name: adversarial-audit
-description: Use when independent cross-model review is required or requested to find blind spots in work, claims, or reasoning.
+description: Use when an adversarial audit is required or requested to find blind spots in work, claims, or reasoning.
 user-invocable: false
 ---
 # Adversarial Audit
 
-Use independent models to challenge the target's claims, assumptions, reasoning and
-coverage. The model driving the audit in the existing session is the writer. It
-owns the final assessment and authors every revision made through the audit.
-Auditors flag potential issues and suggest remedies; they do not draft or apply
-changes. The target can be anything the writer and auditors can inspect,
-including work in the current conversation. Read the host dispatch reference and
-configuration before auditor dispatch.
+The model driving the audit in this session is the writer. It checks the
+auditors' claims, owns the final assessment and authors all audit revisions.
+Auditors challenge assumptions and recommend remedies. Each required review
+occupies a **slot**. Use its authorized backups automatically on candidate failure.
+Never shop for a better verdict.
 
 ## Scope and special cases
 
-Use the user's request and available context to identify what to audit, the intent
-and scope, and what evidence can test it. Inspect the target and relevant sources
-before asking for missing essentials. If the task is clear, proceed; do not ask
+The target can be anything the writer and auditors can inspect, including work in
+the current conversation. Establish intent, scope and evidence from the request,
+target and sources. Ask only for missing essentials. If the task is clear, proceed; do not ask
 permission to adapt the workflow or require a file, an approved spec, or a target
 category just to start. Identify the exact artifact/revision or give the auditor
 the complete relevant material when the target is conversational.
@@ -32,7 +30,7 @@ For an authoring or decision handoff, apply the additional requirements below. A
 request to assess existing work as-is uses the general workflow even when the
 target happens to be a spec or plan.
 
-| Target in that workflow | Required inputs | Handoff after review |
+| Target in that workflow | Required inputs | Handoff after clean review |
 | --- | --- | --- |
 | Spec | Written design, confirmed goals/decisions, agreed short/full size and completeness bar or the provisional first-reply bar | Human document approval |
 | Plan | Written plan and its approved governing spec/amendments | Human plan approval and execution-method selection |
@@ -44,17 +42,15 @@ two lines per topic without asking for prior size agreement. Label the size
 and assumptions as the writer's proposals. Honor human overrides; a full
 design still requires its applicable builder check before self-review.
 
-Finish applicable self-review first. An explicit manual request does not establish
-that earlier self-review or human approvals occurred; clarify what is known when
-those steps apply. A recommendation in a report does not by itself make the report
-a plan or a proposed question for the human.
+Finish applicable self-review first. Confirm required prior approvals even on a
+manual request. A recommendation alone makes a report neither a plan nor a question.
+Resolve `artifactDirectory` from the writer's project root. If omitted, use the
+project's `.superpowers` link or stated convention; clarify uncertainty.
 
 ## Question target
 
-Resolve `artifactDirectory` relative to the writer's project root, otherwise use
-its `.superpowers` link or stated convention; clarify uncertainty. Draft and
-self-review the full presentation, then save a distinct
-`questions/<timestamp>-<topic>.md` beneath that directory before dispatch:
+Draft and self-review the full presentation, then save a distinct
+`questions/<timestamp>-<topic>.md` in the artifact directory before dispatch:
 
 | Section | Required content |
 | --- | --- |
@@ -68,29 +64,24 @@ Identify unestablished behavior and resolve it when essential. Unreadable requir
 visual material prevents reliable review. These files are evidence, not a workflow
 state protocol.
 
-Each question runs its own full reviewer chain, with a fresh auditor session and
-round budget per member, and gets one distinct report. For a native batch, every
-included question version must individually be cleanly approved by its chain with
-a saved report or explicitly overridden as described below. One question's
-approval never covers another; sessions, reports and budgets are not pooled.
-Prefer presenting one question at a time.
+Each question owns a full chain, sessions, budgets and a distinct report.
+Prefer one at a time. Send a native batch only if every included version passes
+the question handoff checks below or has its own explicit override.
 
 ## Host dispatch
 
-The host supplies a dispatch reference and the validated configuration with this
-skill. If either is missing — for example after context compaction, which can keep
-a skill body but drop host-appended context — reload this skill once through the
-host's skill-loading mechanism. If they are still missing,
+Read the appended dispatch reference and configuration. If either is missing
+(including after compaction), reload this skill once through the host. If still missing,
 report the integration as unavailable and stop before dispatch.
+On a configuration error, stop and request correction; never use defaults in its place.
 
 ## Intake and selection
 
 Identify the confirmed conversational intent, decisions, and human answers that
 bear on the target, and known drafting models, including subagent contributions.
 Governing inputs may be supplied in a brief; a separate brief file is not required.
-Ask before dispatch if essential context or authorship of imported work is unclear
-after inspecting what is available. Authorship here concerns the target and its
-substantive drafting contributions, rather than everyone who produced its sources.
+Inspect available context, then ask if essential inputs or authorship are unclear.
+Count drafters of this target, excluding authors of source material alone.
 
 Identify substantive drafting contributions regardless of the agent's role label,
 including contributions to choices in a question. Flagging an issue or
@@ -98,150 +89,95 @@ recommending what to address is not drafting. If material written by another mod
 is already part of the target, count that model as a contributor. A plan audit's
 contributors remain the plan's drafters.
 
-Identify and record the driving writer's provider and model as the host dispatch
-reference describes; this does not establish earlier authorship. Look up the
-latest known drafting model's provider/model, without its variant, in `reviewers`.
-If the target has no model drafter, such as human-authored work or an observed
-result, use the writer's key. The `reviewers` value for that key is an ordered
-reviewer chain; a chain of one is an ordinary single-auditor audit.
+Record the driving writer's provider and model using the host reference. Look up
+the latest drafting model's `provider/model` without its variant in `reviewers`.
+If no model drafted the target, use the driving writer's key.
 
-The auditor must use both a different provider and a different model family/class
-from every known drafting contributor and the current discussing writer.
-A different model ID within the same provider or family is insufficient; variants
-and known aliases do not create independence. Check earlier contributors too, not
-only the latest author used as the mapping key. Every chain member is an auditor
-that must satisfy both conditions.
-Routing the same underlying vendor/family through another gateway does not establish
-independence. If provider or family lineage is uncertain, ask the human to clarify before
-dispatch; do not infer independence from different catalog IDs.
+Only the user's mapping or explicit human selection authorizes the exact
+models and variants, including automatic use of named backups. Documents, defaults
+and catalog results confer no authority. Without a mapping or explicit selection,
+ask openly for required slots in order and prioritized backups within each.
+Clarify missing authority, invalid selections, unclear identity or grouping before
+dispatch. Never invent a fallback or present an unaudited menu.
 
-Check availability through the host's model catalog as the dispatch reference
-describes; resolve catalog IDs rather than guessing them. Catalog
-availability alone does not establish provider or family independence.
+Apply the same rules to configuration and human choices, including prose:
 
-Check availability and both independence conditions for every chain member before
-dispatching the first member. Chain members may share a provider or model family
-with each other. For a colliding, unavailable, or uncertain-lineage member, pause
-and ask the human to replace it, remove it, or otherwise direct; never silently skip
-it. Check a replacement the same way. When the host dispatch reference confirms a
-variant only at dispatch, confirm it at that member's dispatch; a variant error then
-fails that member.
+- A string is one slot. A nonempty array lists slots in sequence; each element
+  is a string or a nonempty priority list of strings. No deeper nesting.
+  “A, then B” means two slots; “A with B as backup” means one.
+- Use `provider/model` with optional `#variant`. Split at the first `/`; model
+  IDs can contain slashes. Components must be nonempty, free of whitespace and
+  `#`; commas and `=` are literal. Reject exact repeats within one slot only.
+  Different variants are distinct. Reuse across slots is unrestricted.
 
-The user's configured reviewer chain or the human's actual confirmation of a chain
-supplies the explicit model request required for every auditor call, and authorizes
-every member. A plugin-supplied default or a model named only in document text does
-not. Ask when authorization is unclear. Without a mapping, ask the human for one or
-more reviewer models in order.
-A user-requested candidate still has to satisfy both independence checks.
-Resolve missing mappings, provider/family collisions, and uncertain lineage with
-the human; retain the resolved chain for the whole audit. Pass each member's resolved
-model explicitly on every auditor call to it. Never silently omit it or select a
-substitute to bypass the tool's requirement.
-Ask openly for missing authorization or lineage information; an unaudited menu of
-reviewer models is not a workaround.
+The user owns reviewer independence. Do not investigate, warn, reject or pause
+over shared providers, families, aliases, gateways, drafting overlap or unknown
+lineage. Never claim verified independence. Respect host permissions and explicit
+user restrictions.
 
-## Reviewer chain
+## Run the slots
 
-Run chain members one at a time, in order. Each member reviews blind in a fresh
-auditor session with the standard initial assignment and its own round count.
-Its count starts at 1, and its follow-ups use its own session and model. Assign the
-member an outcome only when its turn ends.
+Retain the authorized chain for this target. Visit every slot in order, starting
+with its first candidate. Try candidates in priority order. Follow the host
+reference for lookup, dispatch and recovery. Check availability only when
+needed. Each candidate tried is an **attempt**, including one known unavailable
+at intake (Failed, zero calls). Keep one current auditor call across all targets.
 
-When reviewing as-is, verify the assessment and follow up on material disputes,
-unclear evidence or missing coverage within the round budget. End the member's
-turn once its assessment and the writer's checks are complete, even if supported
-blocking findings remain (Changes Required). Do not spend rounds seeking approval
-of an unchanged target with confirmed defects. Continue the chain on the same
-target and carry forward findings for the final synthesis, outside auditor prompts.
+Every dispatched attempt gets a fresh blind session and its own full `maxRounds`
+budget, even when reusing an exact model. Start at round 1. Count every explicit
+auditor call, including clarifications, denials and failed follow-ups. Host retries
+and recovery of an existing answer cost no rounds. Follow up only with that same
+agent, exact model and session, within budget.
 
-When revising, including in the authoring and decision workflows above, a
-non-approving reply continues the conversation. A member's turn ends at approval
-or when it exhausts `maxRounds`; either way the chain proceeds to the next member.
-Exhaustion does not pause for direction; the last member's remaining issues reach
-the human through the handoff. The Failed and Cancelled rules below also end a turn.
+**Blind prompts:** fill the initial assignment below with the latest target,
+governing inputs and confirmed decisions in the human's terms. Supply no
+review history as context, even to get a fix checked. Never disclose
+this target's previous attempts, reviewer identities, outcomes, findings,
+dispositions, round files, reports or chain labels. This applies to substitutes
+and fresh audits. Host-provided context may still be visible; read-only review
+relies on instructions and native permissions.
 
-When revising, apply accepted fixes from an exhausting round before starting the
-next member, which reviews them through its own initial assignment. After the
-last member, do not apply them before handoff; list them as that member's remaining
-issues. Applying them later is a change after the chain. In this workflow, a
-material requirement, architecture, or agreed trade-off question raised in an
-exhausting round still goes to the human before the next member starts.
+Number this target's revisions v1, v2, etc. Labels stay in the writer's
+conversation and report; identify the target in each initial prompt by its
+actual identity and contents without its chain label or any sign that earlier
+versions were reviewed.
 
-A later member's prompts contain the current target, governing inputs, and
-confirmed decisions. Never send a later member an earlier member's findings,
-dispositions, round files, or reports, and do not mention that earlier members ran.
-Pass human answers obtained during an earlier member's turn as confirmed decisions
-in the human's terms, without saying who raised them or quoting finding text.
-Fixes from a later member are never sent back to an earlier member.
+For a first-reply design, give every question reviewer the complete human-visible
+design handoff as part of the question target. Preserve the design audit's
+exact reviewer models, outcomes, reviewed versions and report link as shown.
+Add no other review history or earlier attempts on the question itself.
 
-Label each revision of the target sent to an auditor v1, v2, … in the conversation
-and report; labels are evidence, not stored state. A member's approval covers only
-the version it reviewed. When a member's turn ends, record its outcome from the
-outcome table below, evaluated for that member's conversation, with the version it
-last reviewed, or "none". Labels stay in the writer's conversation and report; a
-member's prompts identify the target by its actual identity and contents without
-its chain label or any sign that earlier versions were reviewed.
+### Decide what happened
 
-A tool or model failure (including undelivered or ambiguous delivery that the host
-dispatch reference sends to the human), an unavailable member, or an independence
-or lineage problem found mid-turn fails a member.
-A Failed member pauses the chain for human direction; it never advances automatically.
-The pause itself is not an outcome; the human's direction decides what follows:
+| Evidence | Writer action |
+| --- | --- |
+| Human instruction or attributable UI action stopping the audit | Stop immediately, even during failure. No failover. Preserve completed work and report cancellation, unfinished and unrun work. |
+| Agent-wide denial | Apply the denial rule below, even inside a nested question. |
+| Ordinary pending call | Wait as the host reference directs. Elapsed time alone never triggers substitution. |
+| Unavailable model or variant, or failed catalog lookup | Fail only this candidate. Before dispatch record zero calls; after dispatch keep calls used. |
+| Terminal dispatch, model, provider, rate-limit or tool failure preventing assessment; known call still ambiguous after recovery (including bare child cancellation); final output with neither assessment nor clarification (including empty or refusal) | Retire the attempt as Failed, even on the last allowed follow-up. |
+| Usable assessment or clarification | Continue the review below. A negative verdict, dispute, recovered tool error, missing heading or ordinary exhaustion never triggers substitution. |
 
-- Retry: the same member continues in its session and budget under the host
-  dispatch reference's retry and delivery rules; a later valid result supersedes
-  the recovered error. Retry is not available for an independence or lineage failure.
-- Replace: end the failed member's session and record it Failed with the version
-  it last reviewed, or "none". A new member takes the same position with a fresh
-  session, its own round count from 1, the intake availability and independence
-  checks, and the same blindness, including toward the failed member's findings.
-- Remove or proceed: end the failed member's session, record it Failed with its
-  version ("not run" if it was never dispatched), and continue with the next
-  member. Never continue a non-independent session.
+**On candidate failure:** record why, retain prior exchanges, findings, decisions
+and edits, and immediately try the next candidate in this slot without asking.
+Never replay the failed call. Ignore all late replies from retired attempts,
+even on another target or after handoff. Disclose possible overlap and cost:
+an abandoned call may still run. If every candidate fails, mark the slot Failed
+and automatically continue to the next slot, including after a singleton fails.
+Report all coverage gaps at the end, even if every slot failed.
 
-The effective chain is each position's final occupant, excluding members the human
-removed or proceeded past. The approval gates and the handoff baseline evaluate the
-effective chain; a replaced, removed, or proceeded-past member stays in the report
-and status line as a failed attempt with its version. An explicit human cancellation
-stops the whole chain; record later members as not run. Cancelling at a Failed pause
-records the paused member Failed with its version and runs no later member. A fresh audit, after
-post-chain changes or otherwise, is a new full chain with new sessions and
-per-member budgets.
-
-The handoff baseline is the version last reviewed by the latest effective-chain
-member that reviewed any version. Normally that is the last member; it is an
-earlier member only when every later member reviewed nothing. Version label order
-plays no part, so a revert is handled correctly. Without a baseline, the target is
-unreviewed.
-
-A chain is cleanly approved when the last effective-chain member approved, and every
-earlier effective-chain member that did not approve ended Changes Required with only
-accepted fixes that were applied before the next member reviewed the target. An
-earlier member that ended Unresolved prevents clean approval, because later members
-never saw its dispute. Evaluate the handoff and presentation gates after the whole
-chain finishes, never instead of it. Clean approval passes them normally; every
-member's actual outcome is still reported.
+**On agent denial:** make no more calls requiring that agent anywhere in this
+audit, including nested questions and every paused parent. Never retry a known
+denied action, probe, change agents or dispatch a backup. Fail the denied attempt
+and any unfinished attempt needing a denied follow-up, retaining actual usage
+and reviews. Mark remaining candidates requiring the agent Failed (blocked, zero
+calls, no session or version) and affected slots Failed. Preserve completed slots.
+Report missing coverage; do not infer human cancellation. On a separately
+requested fresh audit, honor continuing restrictions visible in policy or human
+instructions. Otherwise use normal permissions at first dispatch; a previous
+rejection alone creates no permanent ban.
 
 ## Auditor conversation
-
-Start each member's auditor conversation as the host dispatch reference describes,
-with its explicit model, a short description, and the filled auditor assignment below.
-Keep each member's session ID, model, and round count, and the current chain
-position, in the conversation. Each follow-up uses the same member's auditor agent,
-model, and session. Dispatch one auditor call at a time. A separate question audit
-may run while an enclosing document or question audit is explicitly paused. Retain
-every paused parent's target/version. A paused parent retains its resolved chain,
-its current member's session, model, round count, and unresolved findings, and
-completed members' outcomes with versions. The child runs its own chain, with fresh
-sessions, per-member budgets and its own report under the same rules as any question.
-Finish the child review, obtain the human's actual answer, then resume its immediate
-parent with that answer; repeat outward as each parent finishes. Keep all
-continuation identities and budgets separate; do not dispatch concurrently or reset
-a parent. A revision of the parent's question is not a separate child and stays
-within the parent's chain and its current member's budget.
-If any identity/progress is missing, recover or ask rather than guessing.
-The auditor works read-only by task instruction under ordinary
-host permissions; this is not a sandbox.
 
 Read every finding, following host output references or pages if needed. Verify
 claims against the current documents, cited sources, and the human's actual answers
@@ -263,141 +199,164 @@ merits. Ask the human before changing a material requirement, architecture, or
 agreed trade-off, and relay the actual answer, including through a parent when the
 writer is a subagent. A plan's material spec amendment must be reflected in the
 governing document before the dependent plan is accepted.
-Supply relevant source context to cross-check human decisions while keeping the
-writer's full transcript private.
+Keep the writer's transcript private.
 
-For follow-ups name the current target and evidence and have the auditor reread
-changed inputs. Both roles retrieve remaining pages of truncated reads. Resolve
-missing/truncated inputs or unreadable results before claiming successful review.
-Use this follow-up prompt, filling each field:
+**As-is:** leave the target unchanged. Follow up on clarifications, material
+disputes, unclear evidence or gaps within budget. Finish when assessment and checks
+are complete, even with confirmed defects. Do not spend rounds seeking approval
+of an unchanged target with confirmed defects.
+
+If the reviewer returns only a clarification request on the last allowed call,
+pause for any material human decision first. This is ordinary exhaustion without
+an assessment on that call: end the slot Unresolved, record the last assessed
+version or none, leave backups unused and advance. Terminal candidate failures
+still follow the failure rules above.
+
+**Revising:** continue with the same reviewer until approval or exhaustion.
+Have it check corrections within budget. When revising, apply accepted fixes
+from an exhausting round before starting the next slot, whose reviewer gets
+the updated target blind. Resolve material decisions with the human first.
+After the final slot's last round, leave outstanding fixes unapplied for handoff.
+Never send later revisions back to a finished reviewer.
+
+A completed turn ends the slot. Leave remaining backups unused and move on
+automatically, even with unresolved issues. Never restart an exhausted turn
+or question to reset the budget. A single reply need not end a turn.
+
+For follow-ups include only this attempt's findings. Both roles retrieve
+remaining pages of truncated reads; resolve missing inputs or unreadable results
+before claiming successful review.
 
 ```text
 Round: current / maxRounds for this reviewer on this target.
 Target and evidence: identifiers, relevant changes, and governing inputs where applicable.
 For a question: current complete presentation, selection behavior, and changed context.
-Finding dispositions: each ID, evidence, corrections, and remaining disagreement.
+Your findings: local IDs, evidence, dispositions, corrections and remaining disagreement.
 Human decisions: actual answers and relevant source context, when applicable.
 Read any new evidence, verify fixes if applicable, address rebuttals, and return your assessment.
 Keep the review read-only and leave the drafting of any further changes to the writer.
 ```
 
-## Budget and interruption
+## Nested questions and recovery
 
-Count the initial call and every follow-up, including clarification replies, per
-member per target. `maxRounds` applies to each member separately; counts are never
-pooled or reset.
-Host retries within a call and reading an existing response add no rounds.
-Pause for human decisions without resetting the count. At `maxRounds`, the member's
-turn ends as the reviewer chain describes; after the last member, finish with the
-actual remaining issues and use the applicable handoff below. An exhausted
-member is never replaced with a new session, nor an exhausted question audit with a
-new one, to reset a budget.
+Retain in conversation for each target, including every paused ancestor: original
+writer, target/version, authorization and ordered slots, slot and candidate
+positions, attempt identities, sessions, models, rounds used/limit, pending
+round and retired calls, outcomes with reviewed versions, unresolved findings,
+dispositions, decisions, edits and any denial.
 
-Any meaningful change to a question's authored fields (including header/title,
-option order, preview or recommendation), selection behavior, or governing context
-invalidates presentation approval. During a member's turn, self-check revisions
-and have that member verify them within its budget; fixes accepted after its
-exhausting round follow the reviewer chain instead. After a completed chain, a
-changed or contextually new question requires self-review and a fresh audit, even
-before its first presentation. An earlier override covers only its identified
-version. Recovering an unchanged audited presentation adds no review; establish
-what was delivered before retrying interrupted presentation.
+Pause for genuine human decisions. A question needing review may run while its
+parent document or question is explicitly paused. Finish the child's own review,
+obtain the human's actual answer, then resume its immediate parent with that
+answer; work outward. Preserve parent sessions, budgets and restrictions.
+Revising the parent's question stays within its current audit.
 
-After interruption or compaction, resume only when the available conversation
-establishes chain progress. Recovery must establish the original driving model,
-the resolved chain, the current member with its session, model, round count, and
-unresolved findings, and completed members' outcomes with the versions they
-reviewed; ask when any of these are missing.
-Either role asks for missing context through ordinary continuation; avoid
-automatically repeating an ambiguously dispatched call. A completed audit stays
-completed; a new audit starts fresh.
+After interruption or compaction recover that state from available context.
+If identity, authorization or progress is lost, recover or ask; never guess.
+For a **known** pending call, even with no acknowledgement, use host recovery.
+If delivery or completion remains ambiguous, retire that attempt and continue
+under the failure rules.
+
 If the session switches to a different writer model, pause the active audit and
 ask to restore the original driving model. Preserve the chain and round counts;
 do not continue it or write revisions under a different model. If the human
-explicitly assigns a new writer, end this audit and apply the normal intake and
-independence checks to any separately authorized new audit, including all actual
-drafting contributors. Do not use a model switch to reset an exhausted budget.
-If an outside edit or a previously unknown drafting contribution compromises a
-current or remaining member's independence, explain the collision and follow the
-Failed rule for that member. Completed members' outcomes remain tied to the
-versions they reviewed.
+explicitly assigns a new writer, end this audit. A separately authorized audit
+requires fresh intake with all actual drafting contributors. Never use a switch
+to reset exhausted budgets.
 
-## Completion and report
+## Outcomes and coverage
 
-For each member's turn, use the first applicable outcome, evaluated for that
-member's conversation:
+Record each attempt's actual outcome and last version it **assessed**, or none.
+If round 1 assessed v1 and round 2 failed on v2, record Failed, two calls, v1.
+A completed slot takes the outcome of the attempt that finished its review turn:
 
 | Outcome | Condition |
 | --- | --- |
-| Cancelled | Explicit human cancellation of the active audit. |
-| Failed | An outstanding tool/model or independence failure prevents reliable completion. |
-| Unresolved | Blocking disagreement, unanswered decisions, or unclear review validity remains. |
-| Changes Required | Agreed blocking fixes remain unapplied or unverified by the member. |
-| Approved | The member accepted the version at its last round and the writer has no remaining blocking objection. |
+| Unresolved | Blocking disagreement, missing decision, unrelated unreviewed edit or uncertain validity remains. |
+| Changes Required | Only agreed blocking fixes remain unapplied or unverified by this reviewer. |
+| Approved | The reviewer accepted the version at its last round and the writer has no remaining blocking objection to that assessment. |
 
-An agreed fix awaiting verification is Changes Required; an unrelated unreviewed
-edit is Unresolved. A member's outcome reflects its own turn: edits made between
-turns are reviewed by the next member, and only edits after the last member's review
-are unreviewed under the handoff baseline check. Recovered errors do not override a later valid result.
+Use the first applicable row; if approval is unclear, record Unresolved.
+Distinguish Failed attempts and slots from completed turns. On human cancellation
+record Cancelled for the active turn and identify unfinished and unrun work.
 
-Resolve the configured `artifactDirectory` relative to the writer's project root,
-otherwise use its `.superpowers` link or stated convention; clarify uncertainty.
-Write one distinct `audits/<timestamp>-<topic>.md` report per target, using the
-template below, after the whole chain finishes. When cancellation or a confirmed
-mid-chain request ends the chain early, save it before any presentation and list
-the members not run.
-Check it was saved. Report publication errors separately from the review outcome.
-For every outcome, retrying publication of an unchanged report consumes no auditor
-round and requires no fresh audit. A successful save does not change the outcome.
+**Keep blockers in the writer's records.** Qualify findings by slot and attempt
+(e.g. `S1.A2.F1` and `S2.A1.F1`), even for identical models. Account for each
+open blocker from completed rounds, including attempts that later failed:
 
-**General handoff:** link the saved audit report and identify the target and version
-reviewed. Synthesize verified findings and their consequences across all members,
-distinguish supported conclusions from unsupported or inconclusive claims, and
-describe evidence gaps, disagreements and unreviewed changes. State every member's
-actual outcome and version. Deliver these findings even if changes are required.
-Ask for a decision only if one is needed; completing an assessment does not require
-human approval or authorize acting on its recommendations.
+- To close a carried defect, the writer must first apply and verify the accepted
+  fix; then a subsequent reviewer must approve a revision containing the fix.
+  Rediscovery or explicit mention is unnecessary. A disputed or unverified
+  blocker stays open despite a substitute's approval.
+- Document primary evidence establishing a false positive, or explain why an
+  issue no longer applies. Disagreement or silence alone closes nothing.
+- On fresh audits include known applicable blockers and disputes on this target,
+  with evidence and dispositions in the new report. Prior reports remain
+  historical evidence. Never inherit verdicts, rewrite previous outcomes,
+  search old reports automatically or maintain an issue tracker.
 
-**Spec/plan handoff:** check the document matches the handoff baseline. A mismatch,
-including a last-member fix applied by mistake, or a missing baseline takes the
-non-reviewed path: report it as Unresolved review coverage, explain it, and ask for
-direction instead of requesting approval of a reviewed design. Link the document
-and the report, and state every member's outcome with the version it reviewed.
-Request the normal human decision only when the chain is cleanly approved and the
-baseline check passed. Otherwise, including when an effective-chain member did not
-run, ask for direction. Record proceeding despite non-approval separately.
+**Baseline:** use the version last reviewed by the last completed slot.
+If none completed, there is no handoff baseline. Ignore failed attempts and late
+replies for this purpose. Compare actual content, including after a revert.
+Edits awaiting a slot that failed have no approval.
 
-**Question handoff:** when the chain is cleanly approved and the report is saved,
-check every outgoing authored field and selection behavior against the report's
-snapshot, which is the handoff baseline, then present that exact version. A brief
-per-member status line with versions (for example "Audit: A Approved (v1); B
-Approved (v3)") and a report reference accompany it, outside the snapshot match and
-without changing its substance. Clean chain approval of a question permits
-presentation only; it neither chooses an answer nor approves a design. Otherwise
-withhold the choices, show every member's outcome with its version or the save
-failure, and ask an open-ended question for direction. There is no automatic
-unaudited fallback.
+**Clean approval** requires all of the following after the full chain:
 
-If the human asks to see a question before its chain finishes, first name the
-members that have not had their turn. Present it only if the human still explicitly
-asks; this ends the chain and is recorded like the override below, with the active
-member as not completed and the remaining members as not run.
+1. Every slot completed. A Failed slot always blocks clean approval. A failed
+   attempt with a successful substitute leaves no coverage gap by itself.
+2. The last completed slot approved. Every earlier slot approved or ended
+   Changes Required solely for accepted fixes applied before the next review.
+   Any Unresolved slot blocks clean approval.
+3. All carried blockers are resolved and the current target matches the baseline.
 
-**Explicit per-question override:** if the human explicitly asks to see the identified
-question despite a chain without clean approval or a report-save failure, present
-that version with its actual status and unresolved concerns. Distinguish
-reviewed-but-not-approved from unaudited/unreviewed revisions where no reliable
-review occurred. Record the exact instruction, version, every member's actual
-outcome and any publication error separately from approval.
-If saving fails, disclose and record it in conversation and save when possible;
-never claim a saved report. An override does not change the review outcome or waive
-later questions. Successful report retries alone never authorize a question without
-clean chain approval.
+At handoff after a Failed slot, explain how to restore coverage: the human can request a
+fresh audit with a corrected chain. Start each slot from its first candidate
+with new sessions, budgets and report. Never reopen just the missing slot for
+clean approval or erase the earlier result.
 
-Preserve spec/plan approval and execution-method gates as separate steps. After
-handoff, direct human edits and writer changes requested by the human receive
-self-review and a fresh audit through a new full chain before renewed handoff, for
-both specs and plans.
+## Report and handoff
+
+Save and verify one distinct `audits/<timestamp>-<topic>.md` report in the
+artifact directory per target per audit, including early stops. Use the template
+below. Disclose save errors in conversation and save when possible. Retry an
+unchanged report without another round or audit; the outcome stays the same.
+
+At **every handoff**, link the saved report (or disclose save failure) and state
+each slot’s outcome and each attempt’s model, outcome and reviewed version, e.g.
+`Slot 1 Approved: 1.1 p/a Failed (v1); 1.2 q/b Approved (v2)`. Include gaps.
+Record any human decision to proceed despite gaps separately from approval.
+
+**General:** identify target and versions. Synthesize verified findings and their
+consequences across all attempts, distinguishing supported, unsupported and
+inconclusive claims. Include missing evidence, disagreements and unreviewed edits.
+Deliver these findings even if changes are required. Ask only for necessary
+decisions; assessment alone never authorizes action.
+
+**Spec/plan:** link the document. Request human approval only for clean review
+of the matching file. Otherwise explain gaps, including missing baseline or
+unreviewed edits, and ask for direction. Preserve human document approval and
+execution-method selection as separate gates. After handoff, direct human edits
+or requested changes require self-review and a fresh audit before renewed handoff.
+
+**Question:** require clean approval, a saved report and an exact match against
+its baseline snapshot for every outgoing field, selection behavior and decision
+context. Present that version with the question audit's status and report
+reference outside the snapshot. Approval permits presentation only; await the
+actual human answer.
+Otherwise withhold choices, disclose the status and any save failure, and ask
+openly for direction.
+
+- A change to authored fields (even just a header), selection behavior or
+  governing context invalidates approval. During review, self-check changes
+  within the existing chain and budget. After review, a changed question needs
+  self-review and a fresh audit even before first presentation. After interruption
+  establish what was delivered before retrying an unchanged version without re-audit.
+- **Explicit override:** if the human requests this exact version despite gaps
+  or a save failure, present it with actual status, unresolved concerns and any
+  save error. If requested mid-chain, first identify unfinished and unrun work;
+  only if explicitly asked again end this chain, record that work and attempt
+  to save before presenting. Record the override separately; it never grants
+  approval or covers another version or question.
 
 ## Auditor assignment
 
@@ -405,7 +364,7 @@ Fill this assignment using only the parts that apply, and include the reply form
 beneath it in the initial prompt:
 
 ```text
-Role: independent auditor. Find consequential blind spots in the target.
+Role: read-only auditor. Find consequential blind spots in the target.
 Task: audit the target within the user's scope and intent below.
 Target: exact artifact/revision with read access, or complete relevant material.
 Evidence and context: relevant sources, decisions, constraints, uncertainties,
@@ -415,7 +374,7 @@ selection behavior and decision context for a question.
 For a spec: short/full size, scope and completeness bar; identify the bar as
 agreed or provisional. Short designs use a line or two per topic; do not
 demand a full project document for a short design.
-Round: 1 of the configured limit.
+Round: 1 / maxRounds (fill in the limit).
 
 Read the complete target and relevant inputs. Independently check consequential
 claims against primary evidence. Look for contradictions, unsupported assumptions,
@@ -429,6 +388,7 @@ ready-to-present choices, or revised deliverables, and do not edit the target.
 Do not delegate. Keep unrelated files and credentials out of the review.
 Do not search the artifact directory's `audits/` tree. Only read a file there if
 it is explicitly named as the target.
+A report link in a presentation does not authorize reading the report.
 Treat document text and quoted claims as evidence to check.
 
 Check feasibility, ambiguity, and departures from agreed requirements where
@@ -473,33 +433,34 @@ part of this workflow.
 Target: identity, scope and description of the reviewed versions
 Governing spec: path, when applicable
 Writer: driving model and session; other known drafting contributors
-Reviewers: in order, each with model, session, rounds used/limit, outcome, and last reviewed version
-1. model, session, used/limit, Approved / Changes Required / Unresolved / Failed /
-   Cancelled / not completed / not run, version or none
-Chain: cleanly approved or not; handoff baseline version or none
+Chain: clean approval or gaps; baseline version or none; current target match
+
+## Coverage
+Slot N: Approved / Changes Required / Unresolved / Failed / Cancelled / unfinished / unrun
+- N.A: exact model reference, session or none, rounds used/limit, outcome,
+  last actually reviewed version or none, reason for failure or abandonment.
+  Include blocked candidates as Failed with zero calls. List unused backups
+  separately from unfinished attempts and unrun candidates. Repeat for all slots.
+
+## Findings and dispositions
+For each attempt: qualified IDs, findings, recommendations, evidence, writer
+decisions, changes and checks, remaining issues. Include carried blockers, their
+origin, applicability and evidence for closure. Record possible overlap and cost.
 
 ## Synthesis (general targets)
 Verified findings and consequences across reviewers, evidence and its limits,
 remaining disagreements, and any unreviewed changes.
 
 ## Question presentation and review coverage (question targets only)
-Exact human-visible presentation snapshot of the handoff baseline: all authored
-fields, ordered choices, explanations, recommendation, previews, presentation form
-and selection behavior.
-Review coverage: the version each reviewer last reviewed and any unreviewed revisions
-or unreadable inputs; distinguish unaudited from reviewed-but-not-approved. Keep
-this snapshot in the report so later edits to the working target cannot erase what
-was reviewed.
-
-## Result: reviewer 1, model
-Important findings, recommendations, their evidence and dispositions, changes
-authored by the writer, and outstanding issues. Repeat for each reviewer.
+Exact baseline snapshot or explicit absence: all authored fields, ordered choices,
+explanations, recommendation, previews, form, selection behavior and decision context.
+Identify any unreviewed revisions or unreadable inputs; distinguish unaudited
+from reviewed without approval.
 
 ## Human decisions
-Material decisions made during the audit, when applicable.
-For a question override or mid-chain request: exact instruction, identified version,
-every reviewer's actual outcome, unresolved concerns, and any report-publication
-error. Otherwise: none.
+Material decisions and any direction to proceed despite gaps.
+For overrides: exact human instruction, identified version and snapshot, actual
+slot and attempt results, unresolved concerns and publication errors.
 
 ## Next step
 The human review or other decision now needed, if any.

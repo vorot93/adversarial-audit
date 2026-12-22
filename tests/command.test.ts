@@ -19,6 +19,11 @@ const prompts: CommandInvocation['prompt'][] = [
   },
 ];
 
+test('audit command leaves reviewer independence to the user', () => {
+  const command = createAuditCommand(promptRecorder().session);
+  expect(command.description).not.toContain('independent');
+});
+
 for (const delivery of ['steer', 'queue'] as const) {
   for (const input of prompts) {
     test(`${delivery}: append instructions without moving mentions in ${JSON.stringify(input.text)}`, async () => {

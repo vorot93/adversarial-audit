@@ -13,23 +13,22 @@ writer formulates justified changes itself; the outcome table records blocking
 disagreements that remain.
 
 OpenCode owns subagent execution, permissions, session continuation,
-interruption, and completion notices. The writer retains the pending round and
-matches the notice to it before continuing. Dispatch acknowledgement gives the
-session identity; it does not establish a completed assessment.
+interruption and completion notices. The writer owns transitions between rounds,
+attempts and slots. It can act only when the host wakes it with sufficient
+context or that context can be recovered.
 
 This boundary deliberately excludes a custom audit runner, reconstructed history,
 response-delivery protocol, audit-state store, or extra filesystem/permission
 layer. Those mechanisms would duplicate the host and move review decisions away
-from the writer. Read-only auditing and model independence are instructions under
-native permissions, not security guarantees supplied by the plugin.
+from the writer. Read-only auditing relies on instructions and native permissions.
 
-Reviewer authorization and independence are separate checks. User mappings or
-human confirmation authorize a model request; catalog availability does not prove
-independence. Lineage judgments stay with the writer and human rather than a
-model-family registry that would require its own evolving source of truth.
-Independence concerns model lineage only: context that the host or other plugins
-inject into every session, auditor sessions included, is outside it and is not
-filtered by this plugin.
+The user owns reviewer independence. The writer looks up the latest drafting
+model's mapping, using its own when there is no model drafter. Authorship
+records establish provenance; they do not disqualify candidates. Only that user
+mapping or a human's explicit selection authorizes exact model references.
+The writer checks availability on demand and never infers authorization or
+lineage from a catalog match. Blindness concerns the review history the writer
+withholds. The host, project or other plugins can still supply context.
 
 ## One workflow source
 
@@ -49,13 +48,14 @@ it or approving its design. Question audit reports retain the exact presentation
 snapshot and review coverage, because a mutable working target alone cannot
 establish which version was reviewed.
 
-Every question owns its own chain with per-member budgets, even within a native batch. A question
-needed by a document or question audit may be reviewed while that audit is explicitly
-paused. Calls are serialized; every paused ancestor retains its identity, resolved
-chain, the current member's session, model, round count and unresolved findings,
-and completed members' outcomes with versions. Actual human answers resume the immediate parent before proceeding
-outward. Revising a parent question does not create a new target or reset its budget.
-This is writer-owned conversation context, not persistent plugin workflow state.
+Every question owns its own chain and per-attempt budgets, even in a native
+batch. The writer explicitly pauses an enclosing audit when a decision requires
+another question audit. It retains each target and revision, authority, slot
+and candidate positions, attempt sessions and budgets, pending and retired
+calls, findings, decisions, edits and outcomes. Actual human answers resume
+the immediate parent before proceeding outward. Revising a parent question
+continues that audit. Only one call can be current across all targets. An agent
+denial also applies to paused targets, including their follow-ups.
 
 Question publication requires clean chain approval, a saved report and an outgoing
 presentation matching the handoff baseline. Explicit human per-question overrides are separate records with actual
@@ -86,33 +86,65 @@ rather than prepending or rebuilding it: attachment mention offsets must remain
 valid. Native prompt admission errors propagate without retries because admission
 may be ambiguous.
 
-## Sequential blind chains
+## Required slots and failure boundaries
 
-One reviewer leaves defects that another model catches, so an audit runs an ordered
-chain of reviewers. The chain is forward-only and blind: each member gets a fresh
-session and the current target, never earlier members' findings or
-reports, so agreement cannot be inherited and a dispute one member lost cannot
-silently bias the next. Fixes from a later member are not sent back; a fresh audit
-after changes is a new full chain. `maxRounds` bounds each member separately, and an
-exhausted member is never replaced to reset its budget.
+The outer sequence specifies required coverage. Candidates inside a slot are
+ordered substitutes. A completed review turn closes the slot with its actual
+outcome, even after a negative assessment or ordinary round exhaustion. This
+prevents using backups to seek a favorable verdict. A candidate failure instead
+advances to the next authorized choice, even on a failed final follow-up.
+Exhausting the candidates marks the slot Failed; later slots can still find
+defects. Only an explicit human stop establishes cancellation.
 
-Gates evaluate the effective chain: each position's final occupant, excluding
-members the human removed or proceeded past. A chain is cleanly approved when the
-last effective member approved and every earlier non-approving member ended with
-only accepted, applied fixes; an earlier Unresolved dispute prevents it, because
-later members never saw that dispute. Each approval covers the version that member
-reviewed, and handoff compares against the baseline: the version last reviewed by
-the latest member that reviewed anything. Review advice is distinct from
-authorship. Actual drafting contributions that predate or occur outside the
-audit count when checking reviewer independence. The chain, like other audit
-state, is writer-owned conversation context, not plugin state.
+Each dispatched attempt gets a fresh session, current target and full budget.
+Follow-ups reuse its session and exact model. Index attempts by slot and
+candidate position, since a shared backup can appear again as a primary and
+both sessions can produce `F1`. Each explicit call spends a round. Catalog
+failures before dispatch, host retries and recovery of replies spend none.
+An agent denial rules out all remaining calls to that agent. Blocked candidates
+have failed coverage with zero calls; unused backups belong to completed slots.
+
+Acknowledgements and `running` notices keep a call pending regardless of text.
+Notices identify the session but carry no audit round. Only the complete reply
+attributable to the pending round can settle it. After interruption the writer
+uses available notices and accessible output pages. If the position or authority
+is unknown, it must recover or ask. If a known call remains ambiguous, it retires
+that attempt without replay. A bare child cancellation gets the same recovery.
+Retired work may overlap and incur charges; late replies have no effect even
+after a target switch. There is no elapsed-time trigger.
+
+## Findings and handoff
+
+The writer retains evidence and dispositions from every attempt. A blocker
+survives failure of a later round. To close an accepted defect the writer
+verifies its fix and a subsequent reviewer approves a revision containing it.
+The reviewer need not rediscover it. A disputed or unverified issue stays open;
+false positives need primary evidence and obsolete findings need an explanation.
+Fresh audits account for known applicable issues without automatically searching
+old reports, sending prior findings to reviewers or inheriting earlier verdicts.
+
+The baseline is the version last reviewed by the last **completed** slot, or
+none. For example, edits after an exhausted slot may be waiting for a later
+slot that fails. The pre-edit version remains the baseline even if a failed
+attempt assessed an edit before losing a follow-up.
+
+Clean approval requires matching content, every slot completed, all carried
+blockers resolved and the last slot Approved. Earlier slots must have approved
+or ended Changes Required solely for accepted fixes applied before the next
+review. An Unresolved or Failed slot blocks clean approval. A successful
+substitute can cover a failed attempt. Human direction to proceed with gaps
+is recorded separately. Restoring missing coverage takes a new full audit
+with fresh sessions, budgets and report; reopening a single slot would mix
+different audits' evidence and approvals.
 
 ## Configuration
 
 OpenCode supplies structured options. [`src/options.ts`](src/options.ts) validates
-them with Zod and normalizes every reviewer chain to an ordered array, including
-a chain of one. Commas and `=` are literal characters in model references: the
-object keys and array boundaries already separate writers and reviewers.
+them with Zod and normalizes each writer's value to `string[][]`. Wrapping
+strings at both levels keeps a flat array sequential; wrapping the whole array
+would turn required slots into backups. Only exact repeats within one slot are
+invalid. Commas and `=` are literal characters in model references: the object
+keys and array boundaries already separate writers, slots and candidates.
 Whitespace follows ECMAScript's `\s`/`trim` set. It invalidates model references
 and is removed only at the boundaries of artifact paths.
 
@@ -121,7 +153,9 @@ and is removed only at the boundaries of artifact paths.
 Superpowers adaptations are in-memory registry transforms. They insert question
 review before brainstorming choice/approach presentations and document audit
 loading after self-review and before human handoff, including scripted handoffs
-and renewed review after human edits. OpenCode loads explicitly configured plugins;
+and renewed review after human edits. Scripts and prose both expose slot and
+attempt outcomes and reserve approval requests for clean matching baselines.
+OpenCode loads explicitly configured plugins;
 npm dependencies would install modules without activating their plugin entrypoints.
 The add-on runs after both prerequisites. Each replay checks for the base's
 `adversarial-audit:opencode` registry marker before attempting adaptations. The

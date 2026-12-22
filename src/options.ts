@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 export interface AuditOptions {
-  reviewers: Record<string, string[]>;
+  reviewers: Record<string, string[][]>;
   maxRounds: number;
   artifactDirectory?: string;
 }
@@ -12,17 +12,19 @@ export type OptionsResult =
 
 const author = z.string().regex(/^[^\s/#]+\/[^\s#]+$/);
 const reviewer = z.string().regex(/^[^\s/#]+\/[^\s#]+(?:#[^\s#]+)?$/);
-// A chain is one reviewer or an ordered list; an exact repeat is rejected.
-const chain = z.preprocess(
-  value => (typeof value === 'string' ? [value] : value),
-  z.array(reviewer).min(1),
-).superRefine((members, ctx) => {
+const wrapString = (value: unknown) => typeof value === 'string' ? [value] : value;
+
+// Each slot gets its own priority list, even when slots share a backup.
+const slot = z.preprocess(wrapString, z.array(reviewer).min(1)).superRefine((candidates, ctx) => {
   const seen = new Set<string>();
-  members.forEach((member, index) => {
-    if (seen.has(member)) ctx.addIssue({ code: 'custom', path: [index], message: `reviewer "${member}" is listed more than once` });
-    seen.add(member);
+  candidates.forEach((candidate, index) => {
+    if (seen.has(candidate)) {
+      ctx.addIssue({ code: 'custom', path: [index], message: `reviewer "${candidate}" is listed more than once` });
+    }
+    seen.add(candidate);
   });
 });
+const chain = z.preprocess(wrapString, z.array(slot).min(1));
 const schema = z.object({
   reviewers: z.record(author, chain).default({}),
   maxRounds: z.number().int().positive().default(5),

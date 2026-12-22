@@ -71,11 +71,20 @@ test('the two source-only tarballs register independently and compose with Super
   expect(addon.id).toBe('superpowers-adversarial-audit');
   const host = registry();
   const session = { prompt: async () => { throw new Error('Unexpected prompt'); } };
-  await plugin.setup(pluginContext(host, session, { maxRounds: 2 }).ctx);
+  await plugin.setup(pluginContext(host, session, {
+    reviewers: { 'writer/model': [
+      'first/only', ['second/primary#high', 'backup/model'], ['third/primary', 'backup/model'],
+    ] },
+    maxRounds: 2,
+  }).ctx);
   expect(host.commands.has('audit')).toBe(true);
   const base = host.skills.get('adversarial-audit')!;
   expect(base.description).toBe((await sharedSkill()).description);
-  expect(base.content).toContain('"maxRounds": 2');
+  expect(base.content).toContain('## Configuration\n\n');
+  const json = base.content.split('## Configuration\n\n')[1]!.split('\n\n<!-- adversarial-audit:opencode -->')[0]!;
+  expect(JSON.parse(json)).toEqual({ reviewers: { 'writer/model': [
+    ['first/only'], ['second/primary#high', 'backup/model'], ['third/primary', 'backup/model'],
+  ] }, maxRounds: 2 });
   for (const id of skillIDs) expect(host.skills.get(id)?.content).toBe(fixture(id));
   await addon.setup(pluginContext(host, session).ctx);
   const combined = host.skills.get('adversarial-audit')!.content;

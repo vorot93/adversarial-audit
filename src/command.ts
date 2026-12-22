@@ -8,7 +8,7 @@ export const COMMAND_SUFFIX = `\n\nLoad the native ${AUDIT_SKILL_ID} skill and f
 export function createAuditCommand(session: Pick<Plugin.Context['session'], 'prompt'>): CommandDefinition {
   return {
     name: 'audit',
-    description: 'Find blind spots in work, claims, or reasoning with independent auditors',
+    description: 'Find blind spots in work, claims, or reasoning with your chosen reviewers',
     async execute({ sessionID, prompt, delivery }) {
       // Appending keeps the native attachment mention offsets in the original text.
       await session.prompt({ ...prompt, sessionID, delivery, text: prompt.text + COMMAND_SUFFIX });

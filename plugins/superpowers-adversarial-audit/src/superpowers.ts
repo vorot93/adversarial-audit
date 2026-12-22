@@ -12,13 +12,15 @@ export interface SkillAdaptation {
 export const supportedHashes: Record<SupportedSkill, { baseline: string; transformed: string }> = {
   brainstorming: {
     baseline: '1ac507da18e21e32f77f54956ff67c698efa9a309b3475d2b9635d4ea3084758',
-    transformed: 'c54557d3e4c36510b178313721af56c22ffd202c0faaa4230a5fb8a8f33c8aa8',
+    transformed: '4631215132d40b4eaff1f91b1d0bb94b9ed59b7ebbb60c9f7b5e4b8ebe214a60',
   },
   'writing-plans': {
     baseline: '288d019457dac86663279fc2f6f7b1213b639b23d7476ef30184b1fe0f89b0b4',
-    transformed: 'afa36f7aa1c31d4a3387467f3be0537c5b32eeab2e49e3a84da49fe1b6a9d0cf',
+    transformed: '53f18fb2d21fe575e8c56182010096e02d05b4653afec63e86fd80792f7be374',
   },
 };
+
+const auditStatus = 'Audit: <each slot’s outcome; each attempt’s model, outcome and reviewed version>; report: `<report path>`.';
 
 const edits: Record<SupportedSkill, readonly (readonly [string, string])[]> = {
   brainstorming: [
@@ -75,8 +77,10 @@ const edits: Record<SupportedSkill, readonly (readonly [string, string])[]> = {
         + "two lines per topic). Tell auditors this is the writer's call, not human\n"
         + 'agreement. A full-design override requires the builder check before review.\n\n'
         + 'Before showing either first-message design, save the short design with\n'
-        + 'assumptions labeled, complete Spec Self-Review and Adversarial Review,\n'
-        + 'then complete Question Review of the entire proposed presentation:\n'
+        + 'assumptions labeled and complete Spec Self-Review and Adversarial Review.\n'
+        + 'If the design lacks clean approval or differs from its handoff baseline,\n'
+        + 'report the gaps, withhold the proposal and ask how to proceed. Otherwise\n'
+        + 'complete Question Review of the entire proposed presentation:\n'
         + 'question, assumptions, approach, proposal, and handoff (including the\n'
         + 'file, report, and approval request), even for an open question or a single\n'
         + 'recommendation. If their answer changes the design, repeat these reviews\n'
@@ -89,7 +93,7 @@ const edits: Record<SupportedSkill, readonly (readonly [string, string])[]> = {
         + 'Also review every **Lay out the approaches** presentation before showing it,\n'
         + 'including one viable approach with reasons alternatives were ruled out.\n'
         + "Follow the shared skill's question workflow for self-review, saved presentation,\n"
-        + 'independent review, report, version matching, and explicit per-question overrides.\n'
+        + 'blind review, report, version matching, and explicit per-question overrides.\n'
         + 'Clean chain approval of a question permits presentation, not an answer or design approval.\n\n'
         + 'Outside First-Reply Review, keep open questions and ordinary single\n'
         + 'recommendations or size suggestions;\n'
@@ -156,14 +160,16 @@ const edits: Record<SupportedSkill, readonly (readonly [string, string])[]> = {
         + 'confirmed conversational intent/decisions and human answers (in a brief if available),\n'
         + 'and known drafting models; remain in this writer session.\n'
         + 'Complete its discussion and report before human handoff.\n'
-        + 'Present a result that is not cleanly approved and ask for direction; preserve the actual result\n'
-        + 'if the human proceeds. Audit questions about material decisions still go to the human;\n'
+        + 'Audit questions about material decisions still go to the human;\n'
         + "the builder check's one question round does not waive that requirement.\n\n"
         + '## Human Document Review\n\n'
-        + 'For either design size, hand over the current design and audit report,\n'
-        + 'state each reviewer\'s actual outcome and reviewed version, and include a short list of calls you made so the human\n'
-        + 'can check those while reading:\n\n'
-        + '> "Spec: `<spec path>`. Audit: <each reviewer\'s outcome and reviewed version>; report: `<report path>`. My calls: <short list>. Please review the full document and report. Do you approve this design for planning?"\n\n'
+        + 'For either size, link the current design and audit report, list your calls,\n'
+        + 'and state each slot’s outcome and each attempt’s model, outcome and reviewed\n'
+        + 'version. If approval is not clean or the design differs from the handoff\n'
+        + 'baseline, explain the gaps and ask for direction. Record any decision to\n'
+        + 'proceed separately from the audit result.\n\n'
+        + 'Use this request only after clean approval with a matching handoff baseline:\n\n'
+        + '> "Spec: `<spec path>`. ' + auditStatus + ' My calls: <short list>. Please review the full document and report. Do you approve this design for planning?"\n\n'
         + "Wait for the human's decision. After handoff, for direct human edits or changes they request,\n"
         + 'rerun self-review and a fresh audit before renewed handoff. Only proceed to\n'
         + 'planning once the human approves the current written design.\n\n'
@@ -194,29 +200,34 @@ const edits: Record<SupportedSkill, readonly (readonly [string, string])[]> = {
       '## Adversarial Review\n\n'
         + 'After completing self-review, load the native `adversarial-audit` skill. Supply\n'
         + 'the plan, approved governing spec/amendments, relevant decisions, and known drafting models.\n'
-        + 'Run its conversation in this writer session and write its report before handoff.\n'
-        + 'Present each reviewer\'s actual outcome and ask for direction when the chain is not cleanly approved.\n\n'
-        + '## Execution Handoff',
-    ],
-    [
-      'After saving and self-reviewing the plan, link it for your human partner\nto read.',
-      'After saving, self-reviewing, and auditing the plan, link the current plan\n'
-        + 'and audit report and state each reviewer\'s actual outcome for your human partner.',
-    ],
-    [
-      '**"Plan complete and saved to `docs/superpowers/plans/<filename>.md`. Please review the plan. Which execution approach would you prefer?**',
-      '**"Plan: `<plan path>`. Audit: <each reviewer\'s outcome and reviewed version>; report: `<report path>`. Please review both. Which execution approach would you prefer?**',
-    ],
-    [
-      '**"Plan complete and saved to `docs/superpowers/plans/<filename>.md`. Please review the plan. Does it capture what you want?"**',
-      '**"Plan: `<plan path>`. Audit: <each reviewer\'s outcome and reviewed version>; report: `<report path>`. Please review both. Does the plan capture what you want?"**',
-    ],
-    [
-      '## Execution Handoff',
-      '## Execution Handoff\n\n'
+        + 'Run its conversation in this writer session and write its report before handoff.\n\n'
+        + '## Execution Handoff\n\n'
         + 'After handoff, direct human edits or changes they request receive self-review and\n'
         + 'a fresh audit before renewed handoff. Preserve an already selected execution\n'
         + 'method and wait for approval of the revised plan.',
+    ],
+    [
+      'After saving and self-reviewing the plan, link it for your human partner\n'
+        + 'to read. If they have already explicitly supplied an execution method, ask\n'
+        + 'them to review the plan and confirm it captures what they want; wait for that\n'
+        + 'review before implementation, then use the preserved method. Otherwise, ask\n'
+        + 'them to review the plan and choose an execution method before implementation.',
+      'After saving, self-reviewing and auditing the plan, link the current plan and\n'
+        + 'audit report. Always state each slot’s outcome and each attempt’s model,\n'
+        + 'outcome and reviewed version. If approval is not clean or the plan differs\n'
+        + 'from the handoff baseline, explain the gaps and ask for direction. Record\n'
+        + 'any decision to proceed separately from the audit result.\n\n'
+        + 'Use the scripts below only after clean approval with a matching handoff baseline.\n'
+        + 'Wait for human approval of the current plan and an execution method before\n'
+        + 'implementation. Keep any method the human has already chosen.',
+    ],
+    [
+      '**"Plan complete and saved to `docs/superpowers/plans/<filename>.md`. Please review the plan. Which execution approach would you prefer?**',
+      '**"Plan: `<plan path>`. ' + auditStatus + ' Please review both. Which execution approach would you prefer?**',
+    ],
+    [
+      '**"Plan complete and saved to `docs/superpowers/plans/<filename>.md`. Please review the plan. Does it capture what you want?"**',
+      '**"Plan: `<plan path>`. ' + auditStatus + ' Please review both. Does the plan capture what you want?"**',
     ],
   ],
 };

@@ -92,15 +92,13 @@ export const configVectors: readonly ConfigVector[] = [
   { name: 'same reviewer with different variants', options: { reviewers: { 'a/w': ['b/r#high', 'b/r#low'] } }, valid: true },
   { name: 'same reviewer for two writers', options: { reviewers: { 'a/w': 'b/r', 'c/w': 'b/r' } }, valid: true },
   { name: 'non-ASCII chain', options: { reviewers: { 'a/作家': ['b/評者', 'c/批評家'] } }, valid: true },
-  { name: 'duplicate reviewer in chain', options: { reviewers: { 'a/w': ['b/r', 'b/r'] } },
-    valid: false, errorKey: 'reviewers' },
-  { name: 'duplicate reviewer with variant', options: { reviewers: { 'a/w': ['b/r#high', 'c/r', 'b/r#high'] } },
-    valid: false, errorKey: 'reviewers' },
+  { name: 'repeated singleton slots', options: { reviewers: { 'a/w': ['b/r', 'b/r'] } }, valid: true },
+  { name: 'repeated variant across slots', options: { reviewers: { 'a/w': ['b/r#high', 'c/r', 'b/r#high'] } }, valid: true },
   { name: 'invalid member mid-chain', options: { reviewers: { 'a/w': ['b/r', 'bad', 'c/r'] } },
     valid: false, errorKey: 'reviewers' },
   { name: 'empty chain', options: { reviewers: { 'a/w': [] } }, valid: false, errorKey: 'reviewers' },
   { name: 'non-string chain member', options: { reviewers: { 'a/w': ['b/r', 3] } }, valid: false, errorKey: 'reviewers' },
-  { name: 'nested chain', options: { reviewers: { 'a/w': [['b/r']] } }, valid: false, errorKey: 'reviewers' },
+  { name: 'nested singleton slot', options: { reviewers: { 'a/w': [['b/r']] } }, valid: true },
   { name: 'non-string non-array chain', options: { reviewers: { 'a/w': 3 } }, valid: false, errorKey: 'reviewers' },
   // ECMAScript whitespace: reject invisible model separators
   // and trim directory boundaries without changing internal Unicode text.

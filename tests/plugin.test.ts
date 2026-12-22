@@ -31,6 +31,15 @@ function assertGolden(host: ReturnType<typeof registry>) {
   expect([...host.commands.keys()]).toEqual(['audit']);
 }
 
+async function expectMissingBaseWarning(run: () => Promise<void>) {
+  const diagnostics = spyOn(console, 'error').mockImplementation(() => {});
+  try {
+    await run();
+    expect(diagnostics).toHaveBeenCalledTimes(1);
+    expect(diagnostics.mock.calls[0]?.[0]).toContain('Adversarial Audit skill not visible; list this plugin after adversarial-audit and Superpowers.');
+  } finally { diagnostics.mockRestore(); }
+}
+
 async function assertManual({ host, prompt }: Awaited<ReturnType<typeof loaded>>) {
   expect(host.skills.get(auditID)).toBeDefined();
   await host.commands.get('audit')!.execute(invocation);
@@ -102,7 +111,8 @@ test('rebuild, repeated setup, and host disposal preserve effective inventory an
   const second = await loaded(host);
   expect(host.skills.list()).toEqual(skills);
   assertGolden(host);
-  await first.owner.dispose();
+  // Replay reaches the first adapter before the second base registration.
+  await expectMissingBaseWarning(first.owner.dispose);
   assertGolden(host);
   await first.adapter.dispose();
   assertGolden(host);
@@ -147,7 +157,7 @@ test('existing shared skill ID is replaced, with the original restored on dispos
   const result = await loaded(registry([...sourceSkills(), existing]));
   assertGolden(result.host);
   expect(result.host.skills.get(auditID)!.content).not.toBe(existing.content);
-  await result.owner.dispose();
+  await expectMissingBaseWarning(result.owner.dispose);
   expect(result.host.skills.get(auditID)).toEqual(existing);
 });
 
@@ -176,8 +186,7 @@ test('the adapter requires the base before it and restores untouched sources if 
   const { session } = promptRecorder();
   const { owner } = await loaded(host, {}, false);
   const adapter = pluginContext(host, session);
-  const diagnostics = spyOn(console, 'error').mockImplementation(() => {});
-  try {
+  await expectMissingBaseWarning(async () => {
     await integration.setup(adapter.ctx);
     assertGolden(host);
     await owner.dispose();
@@ -186,9 +195,7 @@ test('the adapter requires the base before it and restores untouched sources if 
     const later = await loaded(host, {}, false);
     for (const id of skillIDs) expect(host.skills.get(id)!.content).toBe(fixture(id));
     await assertManual(later);
-    expect(diagnostics).toHaveBeenCalledTimes(1);
-    expect(diagnostics.mock.calls[0]?.[0]).toContain('Adversarial Audit skill not visible');
-  } finally { diagnostics.mockRestore(); }
+  });
 });
 
 for (const writable of [true, false]) {

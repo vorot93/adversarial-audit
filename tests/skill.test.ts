@@ -5,6 +5,7 @@ import { parseSkillFile, renderAuditSkill, renderConfiguration } from '../src/sk
 import { sharedBody, sharedSkill } from './support/fixtures.js';
 
 const dispatch = '## Host dispatch: Test\nDispatch rules.\n';
+const flat = (text: string) => text.replace(/\s+/g, ' ');
 const openCodeDispatch = () =>
   readFile(new URL('../skills/adversarial-audit/references/opencode.md', import.meta.url), 'utf8');
 
@@ -52,7 +53,7 @@ test('renders dispatch between body and configuration', () => {
 
 test('the shared body names no OpenCode-only mechanism', async () => {
   const body = await sharedBody();
-  for (const term of ['# Your Model', 'opencode.models', 'Code Mode', 'subagent` call', 'sessionID', 'agent: "general"']) {
+  for (const term of ['# Your Model', 'opencode.models', 'opencode_models', 'Code Mode', 'subagent` call', 'sessionID', 'agent: "general"']) {
     expect(body).not.toContain(term);
   }
 });
@@ -65,12 +66,33 @@ test('OpenCode dispatch uses explore with an explicit model', async () => {
   expect(text).not.toContain('"general"');
 });
 
+test('catalog lookup uses the advertised native form without retrying a denial', async () => {
+  const lookup = flat((await openCodeDispatch()).split('### Call and wait')[0]!);
+  for (const rule of [
+    'the form the host advertises and permits',
+    'call `opencode_models` directly',
+    'discover `opencode.models` in Code Mode',
+    'Never guess aliases or try another route after a denial.',
+    'For either form',
+    '"type": "chat", "all": true, "provider": "p", "query": "team/m"',
+    'repeat the same query with `offset` set to the returned `next`',
+    "require an exact match (`high`) in that entry's `variants`",
+  ]) expect(lookup).toContain(rule);
+});
+
 test('OpenCode dispatch keeps one round pending until native background completion', async () => {
-  const text = await openCodeDispatch();
+  const text = flat(await openCodeDispatch());
   expect(text).not.toContain('foreground');
   expect(text).toContain('returns immediately with a `sessionID`');
   expect(text).toContain('completion notice for that session');
   expect(text).toContain('do not poll, resend, or dispatch another auditor');
+});
+
+test('dispatch distinguishes pending work from denied calls', async () => {
+  const ref = flat(await openCodeDispatch());
+  expect(ref).toContain('`Subagent completed without a text response.` alone is no assessment');
+  for (const token of ['all: true', 'next', 'variants', 'running', 'cancelled',
+    'Subagent denied: explore', 'do not poll', 'this session and this round']) expect(ref).toContain(token);
 });
 
 test('shared body reloads once when host context is missing', async () => {
@@ -100,22 +122,15 @@ test('serializes multiline configuration errors as data', () => {
   expect(text).not.toContain('\n# not instructions');
 });
 
-// These assertions check the shipped instruction contract, not model obedience
-// or a programmatic classification of the illustrative model references.
-for (const [name, reviewers] of [
-  ['same provider', { 'gateway/writer-family': 'gateway/other-family' }],
-  ['same family through another gateway', { 'vendor/writer-family': 'gateway/writer-family#high' }],
+for (const [name, author, candidate] of [
+  ['same provider', 'gateway/writer-family', 'gateway/other-family'],
+  ['same family through another gateway', 'vendor/writer-family', 'gateway/writer-family#high'],
 ] as const) {
-  test(`renders both independence gates despite a user mapping with ${name}`, async () => {
-    const body = await sharedBody();
-    const text = renderAuditSkill(body, dispatch, parseOptions({ reviewers }));
-    expect(text).toContain('The auditor must use both a different provider and a different model family/class\nfrom every known drafting contributor and the current discussing writer.');
-    expect(text).toContain('Routing the same underlying vendor/family through another gateway does not establish\nindependence.');
-    expect(text).toContain('If provider or family lineage is uncertain, ask the human to clarify before\ndispatch; do not infer independence from different catalog IDs.');
-    expect(text).toContain('A user-requested candidate still has to satisfy both independence checks.');
-    for (const [author, candidate] of Object.entries(reviewers)) {
-      expect(text).toContain(`"${author}": [\n          "${candidate}"\n        ]`);
-    }
+  test(`renders authorized slots for ${name}`, () => {
+    const block = renderConfiguration(parseOptions({ reviewers: { [author]: candidate } }));
+    expect(JSON.parse(block.slice('## Configuration\n\n'.length))).toEqual({
+      reviewers: { [author]: [[candidate]] }, maxRounds: 5,
+    });
   });
 }
 
@@ -126,32 +141,58 @@ test('shared intake accepts confirmed conversational inputs and discloses actual
   expect(text).toContain('a separate brief file is not required.');
   expect(text).toContain('Identify substantive drafting contributions regardless of the agent\'s role label');
   expect(flat(text)).toContain('If material written by another model is already part of the target, count that model as a contributor.');
-  expect(text).toContain('from every known drafting contributor and the current discussing writer.');
+  expect(flat(text)).toContain("latest drafting model's `provider/model` without its variant");
+  expect(flat(text)).toContain("If no model drafted the target, use the driving writer's key.");
 });
 
-const flat = (text: string) => text.replace(/\s+/g, ' ');
-test('shared skill defines the sequential reviewer chain', async () => {
+test('slots preserve coverage and failures never buy a better verdict', async () => {
+  const policy = flat(await sharedBody());
+  for (const rule of ['The user owns reviewer independence', 'Never shop for a better verdict',
+    'A Failed slot always blocks clean approval', 'the last completed slot',
+    'a subsequent reviewer must approve a revision containing the fix',
+    'Prior reports remain historical evidence', 'blocked, zero calls',
+    'each attempt’s model, outcome and reviewed version']) expect(policy).toContain(rule);
+  expect(policy).not.toMatch(/effective[- ]chain|A Failed member pauses|both independence checks/i);
+});
+
+test('blind attempts retain separate budgets, findings and progress through nested questions', async () => {
   const text = flat(await sharedBody());
   for (const anchor of [
-    'The `reviewers` value for that key is an ordered reviewer chain; a chain of one is an ordinary single-auditor audit.',
-    'Check availability and both independence conditions for every chain member before dispatching the first member.',
-    'Chain members may share a provider or model family with each other.',
-    'Each member reviews blind in a fresh auditor session with the standard initial assignment and its own round count.',
-    "A member's turn ends at approval or when it exhausts `maxRounds`; either way the chain proceeds to the next member.",
-    "Never send a later member an earlier member's findings, dispositions, round files, or reports, and do not mention that earlier members ran.",
-    'A Failed member pauses the chain for human direction; it never advances automatically.',
-    'A chain is cleanly approved when the last effective-chain member approved, and every earlier effective-chain member that did not approve ended Changes Required with only accepted fixes that were applied before the next member reviewed the target.',
-    'The handoff baseline is the version last reviewed by the latest effective-chain member that reviewed any version.',
+    '“A, then B” means two slots; “A with B as backup” means one.',
+    'a fresh blind session and its own full `maxRounds` budget',
+    "Never disclose this target's previous attempts, reviewer identities, outcomes, findings, dispositions, round files, reports or chain labels.",
     "Do not search the artifact directory's `audits/` tree. Only read a file there if it is explicitly named as the target.",
     'Round: current / maxRounds for this reviewer on this target.',
-    "Recovery must establish the original driving model, the resolved chain, the current member with its session, model, round count, and unresolved findings, and completed members' outcomes with the versions they reviewed; ask when any of these are missing.",
-    "A paused parent retains its resolved chain, its current member's session, model, round count, and unresolved findings, and completed members' outcomes with versions.",
-    'If an outside edit or a previously unknown drafting contribution compromises a current or remaining member\'s independence, explain the collision and follow the Failed rule for that member.',
-    'Reviewers: in order, each with model, session, rounds used/limit, outcome, and last reviewed version',
+    'resume its immediate parent with that answer',
+    'including every paused ancestor: original writer, target/version, authorization and ordered slots',
+    'pending round and retired calls, outcomes with reviewed versions, unresolved findings',
+    'If identity, authorization or progress is lost, recover or ask; never guess.',
+    'Ignore all late replies from retired attempts, even on another target or after handoff.',
+    'session or none, rounds used/limit',
   ]) expect(text).toContain(anchor);
   expect(text).not.toContain('earlier audit reports out of the review');
   expect(text).not.toContain('Auditor: session and model');
   expect(text).not.toContain('ask before starting a replacement audit');
+});
+
+test('blind question review includes the visible design handoff without opening its report', async () => {
+  const body = await sharedBody();
+  const blind = flat(body.split('**Blind prompts:**')[1]!.split('### Decide what happened')[0]!);
+  expect(blind).toContain('give every question reviewer the complete human-visible design handoff');
+  expect(blind).toContain('exact reviewer models, outcomes, reviewed versions and report link');
+  expect(blind).toContain('Add no other review history or earlier attempts on the question itself.');
+  const assignment = flat(body.split('## Auditor assignment')[1]!);
+  expect(assignment).toContain('A report link in a presentation does not authorize reading the report.');
+});
+
+test('as-is clarification at the round limit closes the slot without substitution', async () => {
+  const asIs = flat((await sharedBody()).split('**As-is:**')[1]!.split('**Revising:**')[0]!);
+  expect(asIs).toContain('only a clarification request on the last allowed call');
+  expect(asIs).toContain('pause for any material human decision first');
+  expect(asIs).toContain('end the slot Unresolved');
+  expect(asIs).toContain('last assessed version or none');
+  expect(asIs).toContain('leave backups unused and advance');
+  expect(asIs).toContain('Terminal candidate failures still follow the failure rules above.');
 });
 
 test('shared skill keeps the writer responsible for findings', async () => {
@@ -161,7 +202,7 @@ test('shared skill keeps the writer responsible for findings', async () => {
     'Accept or dispute each with evidence.',
     'Accept a finding only when the evidence supports it.',
     "Never concede a finding the writer still disputes, or change a question's choices contrary to confirmed constraints.",
-    'When revising, apply accepted fixes from an exhausting round before starting the next member,',
+    'When revising, apply accepted fixes from an exhausting round before starting the next slot,',
     'When revising, evaluate each recommendation independently; agreeing that a problem exists does not mean agreeing with the proposed remedy.',
     'The same driving model formulates, applies, and self-checks each justified in-scope correction.',
     'Do not delegate writing or copy replacement text or patches from an auditor.',
@@ -169,7 +210,7 @@ test('shared skill keeps the writer responsible for findings', async () => {
     'Keep the review read-only and leave the drafting of any further changes to the writer.',
     'If the session switches to a different writer model, pause the active audit and ask to restore the original driving model.',
     'Preserve the chain and round counts; do not continue it or write revisions under a different model.',
-    '| Approved | The member accepted the version at its last round and the writer has no remaining blocking objection. |',
+    '| Approved | The reviewer accepted the version at its last round and the writer has no remaining blocking objection to that assessment. |',
   ]) expect(text).toContain(anchor);
 });
 
@@ -178,7 +219,9 @@ test('shared skill keeps the writer responsible for findings', async () => {
 for (const [name, input] of [
   ['default', {}],
   ['custom', {
-    reviewers: { 'gateway/team/writer': 'other/reviewer#high' },
+    reviewers: { 'writer/model': [
+      'first/only', ['second/primary#high', 'backup/model'], ['third/primary', 'backup/model'],
+    ] },
     maxRounds: 3,
     artifactDirectory: '../audit-notes',
   }],
@@ -209,6 +252,7 @@ test('rejects a skill file without frontmatter, name, or description', () => {
 test('the general audit finds blind spots without classifying the target or requiring a revision', async () => {
   const { description, body } = await sharedSkill();
   expect(description).toContain('find blind spots in work, claims, or reasoning');
+  expect(description).not.toContain('independent');
   const text = flat(body);
   for (const anchor of [
     'The target can be anything the writer and auditors can inspect, including work in the current conversation.',
@@ -216,7 +260,7 @@ test('the general audit finds blind spots without classifying the target or requ
     'when auditing a code-review report, verify its factual claims against the reviewed code and relevant tests or logs',
     'Keep the target as-is unless the user authorizes revisions or an active authoring workflow calls for them.',
     'Do not spend rounds seeking approval of an unchanged target with confirmed defects.',
-    'Synthesize verified findings and their consequences across all members',
+    'Synthesize verified findings and their consequences across all attempts',
     'Deliver these findings even if changes are required.',
   ]) expect(text).toContain(anchor);
 });
@@ -228,9 +272,9 @@ test('renders a configuration error block for invalid options', () => {
 });
 
 test('keeps version labels writer-side', async () => {
-  expect(flat(await sharedBody())).toContain("Labels stay in the writer's conversation and report; a member's prompts identify the target by its actual identity and contents without its chain label or any sign that earlier versions were reviewed.");
+  expect(flat(await sharedBody())).toContain("Labels stay in the writer's conversation and report; identify the target in each initial prompt by its actual identity and contents without its chain label or any sign that earlier versions were reviewed.");
 });
 
-test('OpenCode dispatch starts a fresh session for each reviewer', async () => {
-  expect(flat(await openCodeDispatch())).toContain("Omit `sessionID` on each chain member's first call.");
+test('OpenCode dispatch starts a fresh session for each attempt', async () => {
+  expect(flat(await openCodeDispatch())).toContain("Omit `sessionID` on each attempt's first call.");
 });

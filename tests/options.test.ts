@@ -10,7 +10,7 @@ test('defaults are usable without a configured model mapping', () => {
 test('preserves punctuation in every reference component', () => {
   const ref = 'p,=/team/r,=#hi,=';
   expect(parseOptions({ reviewers: { 'a,=/w,=': ref } })).toEqual({
-    ok: true, value: { reviewers: { 'a,=/w,=': [ref] }, maxRounds: 5 },
+    ok: true, value: { reviewers: { 'a,=/w,=': [[ref]] }, maxRounds: 5 },
   });
 });
 
@@ -51,7 +51,7 @@ test('retains custom settings and leaves relative artifact paths for the writer'
   })).toEqual({
     ok: true,
     value: {
-      reviewers: { 'gateway/team/writer': ['other/team/reviewer#high'] },
+      reviewers: { 'gateway/team/writer': [['other/team/reviewer#high']] },
       maxRounds: 1,
       artifactDirectory: '../project/notes',
     },
@@ -78,20 +78,37 @@ test('returns actionable paths for every configuration issue', () => {
   expect(result.message.split('\n')).toHaveLength(3);
 });
 
-test('normalizes every chain to an array in configured order', () => {
+test('normalizes a string and a flat chain to ordered singleton slots', () => {
   expect(parseOptions({ reviewers: { 'c/w': 'z/r', 'a/w': ['y/r', 'x/r#high'] } })).toEqual({
-    ok: true, value: { reviewers: { 'c/w': ['z/r'], 'a/w': ['y/r', 'x/r#high'] }, maxRounds: 5 },
+    ok: true, value: { reviewers: { 'c/w': [['z/r']], 'a/w': [['y/r'], ['x/r#high']] }, maxRounds: 5 },
   });
 });
 
 test('reports a malformed single string at the first chain position', () => {
   const result = parseOptions({ reviewers: { 'a/w': 'bad' } });
   expect(result.ok).toBe(false);
-  if (!result.ok) expect(result.message.split('\n')[0]).toStartWith('reviewers.a/w.0:');
+  if (!result.ok) expect(result.message.split('\n')[0]).toStartWith('reviewers.a/w.0.0:');
 });
 
-test('names the duplicated reviewer', () => {
-  const result = parseOptions({ reviewers: { 'a/w': ['b/r', 'b/r'] } });
-  expect(result.ok).toBe(false);
-  if (!result.ok) expect(result.message).toContain('listed more than once');
+test('normalizes slots without spending shared backups', () => {
+  const slots = ['a/r', ['b/r#high', 'b/r#low', 'a/r'], ['a/r'], 'a/r'];
+  expect(parseOptions({ reviewers: { 'a/w': slots, 'c/w': 'b/r' } })).toEqual({
+    ok: true, value: { reviewers: {
+      'a/w': [['a/r'], ['b/r#high', 'b/r#low', 'a/r'], ['a/r'], ['a/r']],
+      'c/w': [['b/r']],
+    }, maxRounds: 5 },
+  });
 });
+
+test('points to the repeated candidate within its slot', () => {
+  const result = parseOptions({ reviewers: { 'a/w': ['b/r', ['b/r', 'c/r', 'b/r']] } });
+  expect(result.ok).toBe(false);
+  if (!result.ok) expect(result.message).toContain('reviewers.a/w.1.2: reviewer "b/r" is listed more than once');
+});
+
+for (const slot of [[], [['b/r']], ['b/r', 1], [null], ['b/'], ['b/r#'], ['b/r#x#y'], ['b/r#x\u00a0'], ['b/r#high', 'b/r#high']]) {
+  test(`invalid slot ${JSON.stringify(slot)} prevents dispatch`, () => {
+    const result = parseOptions({ reviewers: { 'a/w': ['b/r', slot] } });
+    expect(result.ok).toBe(false);
+  });
+}

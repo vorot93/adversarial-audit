@@ -15,8 +15,8 @@ const sharedStages: Record<SupportedSkill, readonly string[]> = {
     'adversarial-audit',
     'fresh audit',
     'Do you approve this design for planning?',
-    'Spec: `<spec path>`. Audit: <each reviewer\'s outcome and reviewed version>; report: `<report path>`. My calls: <short list>.',
-    "each reviewer's actual outcome",
+    'Spec: `<spec path>`. Audit: <each slot’s outcome; each attempt’s model, outcome and reviewed version>; report: `<report path>`. My calls: <short list>.',
+    'blind review',
     'Clean chain approval of a question permits presentation, not an answer or design approval.',
     "builder check's one question round does not waive",
   ],
@@ -24,9 +24,7 @@ const sharedStages: Record<SupportedSkill, readonly string[]> = {
     'adversarial-audit',
     'fresh audit',
     'execution method',
-    'Plan: `<plan path>`. Audit: <each reviewer\'s outcome and reviewed version>; report: `<report path>`. Please review both.',
-    "each reviewer's actual outcome",
-    "state each reviewer's actual outcome for your human partner",
+    'Plan: `<plan path>`. Audit: <each slot’s outcome; each attempt’s model, outcome and reviewed version>; report: `<report path>`. Please review both.',
     'Which execution approach would you prefer?',
     'Does the plan capture what you want?',
   ],
@@ -45,6 +43,12 @@ test('authoring goldens include the review stages and scripted handoffs', () => 
   for (const id of skillIDs) {
     const golden = expected(id);
     for (const text of sharedStages[id]) expect(golden).toContain(text);
+    expectInOrder(flat(golden), [
+      'state each slot’s outcome and each attempt’s model, outcome and reviewed version',
+      'ask for direction',
+      'only after clean approval with a matching handoff baseline',
+      'Audit: <each slot’s outcome; each attempt’s model, outcome and reviewed version>',
+    ]);
   }
 });
 

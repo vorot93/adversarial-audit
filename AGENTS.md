@@ -27,6 +27,9 @@ optional and must resolve to that external directory if used.
 - Keep explicit npm `files` lists so each package excludes its sibling and tests.
   Preserve the configuration vectors in `tests/support/config-vectors.ts`,
   including ECMAScript whitespace, literal punctuation and path escaping.
+  Exercise `string[][]` output for lone strings, flat chains, mixed slots and
+  shared backups. Only exact repeats within one slot are duplicate errors;
+  assert both indexes in candidate diagnostics.
 - Use strict NodeNext TypeScript and type-only host imports. Bun resolves the
   `.js` imports in source/tests to TypeScript; package checks must also exercise
   that resolution outside the checkout, with only production dependencies.
@@ -58,8 +61,21 @@ optional and must resolve to that external directory if used.
 
 ## Changing instructions or adaptations
 
-- Use native tools and public OpenCode v2 documentation at
-  `https://opencode.ai/v2/docs/` for host contracts.
+- Before changing dispatch, check native tool schemas, V2 [agents](https://opencode.ai/docs/agents)
+  and [plugins](https://opencode.ai/docs/build/plugins), and matching release source.
+  OpenCode 2.6.6 references:
+  [catalog](https://github.com/anomalyco/opencode/blob/v2.6.6/packages/core/src/tool/plugin/opencode.ts#L257-L309)
+  (substring search, `all`, `next` offsets, exact qualified ID and variant),
+  [subagent](https://github.com/anomalyco/opencode/blob/v2.6.6/packages/core/src/tool/plugin/subagent.ts)
+  (agent permission before model resolution) and
+  [notices](https://github.com/anomalyco/opencode/blob/v2.6.6/packages/core/src/session/subagent-completion.ts)
+  (outstanding work, terminal states and no-text sentinel). Recheck these
+  assumptions on host upgrades; exercise pagination with a one-result page.
+- Check both [native catalog forms](https://opencode.ai/docs/tools#execute).
+  OpenCode 2.6.7 can [expose tools directly](https://github.com/anomalyco/opencode/blob/v2.6.7/packages/core/src/tool.ts#L622-L646)
+  as [namespace_tool](https://github.com/anomalyco/opencode/blob/v2.6.7/packages/core/src/tool/runtime.ts#L406-L408):
+  `opencode_models` and Code Mode's `opencode.models` share a lookup contract.
+  Never switch forms to retry a denial.
 - The shared skill's YAML frontmatter is the single metadata source. OpenCode
   registration strips it and takes `description` from it. Rendered bodies
   must never include frontmatter. Do not duplicate the skill's templates in the
@@ -71,7 +87,9 @@ optional and must resolve to that external directory if used.
   receive bodies, not filesystem skill files. Preserve upstream MIT attribution.
 - Update diagrams and scripted handoffs alongside surrounding prose. After handoff,
   direct human edits or changes they request require renewed self-review and a
-  fresh audit in both authoring skills.
+  fresh audit in both authoring skills. Check status and non-clean direction in
+  the spec handoff and both plan scripts. Include every slot's outcome and
+  every attempt's model, outcome and last reviewed version.
 - Preserve the upstream skill path when adapting content. Superpowers 7.1.0's
   builder check resolves `builder-check-prompt.md` relative to that directory;
   it remains a separate stage before writer self-review and the audit.
@@ -98,18 +116,31 @@ optional and must resolve to that external directory if used.
 ## Native verification
 
 Record `opencode --version` for every native check. The native `subagent`
-tool returns a `sessionID` immediately and delivers the result as a synthetic
-`background-result` that wakes the writer.
-Allow for an idle writer turn between dispatch and that notice. The dispatch
-tool completing is not an auditor completion check; confirm the matching notice
-and report, and check continuation uses the same child session.
+tool returns a `sessionID` immediately. Allow for an idle writer turn before
+the synthetic `background-result`. A `running` notice can contain an apparent
+answer while work remains; join mode can suppress that notice. A follow-up to
+a running child joins the current run. Wait without polling or prompting.
+Confirm the terminal notice matches the session **and pending round** (no
+round field), read all pages, and check continuation uses the same session
+and model. A terminal no-text sentinel alone carries no assessment.
 
-The controller owns live child sessions and human-interaction exercises. Delegated
-workers must not duplicate those runs or infer model obedience from snapshots.
+The controller owns fresh-context interpretation, live child sessions and
+human-interaction exercises. Keep interpretation separate from registry checks
+and observed end-to-end execution. Delegated workers must not duplicate those
+runs or infer model obedience from snapshots.
 Read complete native results, following pagination and truncated-output references.
 Command text displayed by a UI is not evidence that command expansion or dispatch
 occurred. Keep the current live acceptance limit in README rather than copying
 scenario histories into these instructions.
+
+For interpretation checks, supply complete rendered bodies and synthetic facts
+in fresh contexts. Compare agent denial in a nested question (also blocks paused
+follow-ups) with model failure (local). Contrast a failed last call with ordinary
+exhaustion. Inspect the entire substitute prompt for leaked history, and verify
+that a reused model with the same finding ID has separate sessions, budgets and
+dispositions. Check carried disputes against verified fixes and proven false
+positives, including in fresh audits. Test edits before a failed final slot:
+the last completed slot determines the baseline, or none if no slot completed.
 
 For isolated checks, OpenCode discovers configuration above the repository root;
 a fake HOME alone is insufficient. Isolate ancestor configuration, HOME, XDG, and
@@ -138,7 +169,8 @@ the shared skill). Include the complete shared audit skill in `bodies` and `path
 including its expected configuration block; status lines alone cannot verify
 configuration. The checker rejects omitted, null, or blank shared-skill body/path
 expectations. Cover a string-form plugin entry with default options as well as
-configured options. Pin upstream paths, not just relative helper availability:
+configured slots with literal expected nested arrays, both alone and integrated.
+Pin upstream paths, not just relative helper availability:
 the builder prompt resolves relative to the preserved brainstorming skill path.
 Remove any old result before launching so a skipped checker cannot pass on stale
 evidence. Require fresh `ok: true` output; the checker compares complete bodies,
@@ -146,7 +178,7 @@ paths, and three skill/command reloads. A missing shared asset instead requires 
 visible load error and no successful checker result.
 
 A bounded `opencode run --standalone --model fixture/unavailable 'Load the configured plugins'`
-initializes plugins before failing with `Model unavailable` on OpenCode 2.4.2.
+initializes plugins before failing with `Model unavailable` on OpenCode 2.6.6.
 For no-model checks, deny `provider.use` for `*`, use an empty environment, and
 disable external networking. On macOS, the standalone host needs loopback bind
 and traffic for its local server; denying all `network*` without that exception
