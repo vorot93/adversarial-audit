@@ -556,10 +556,10 @@ the reviewer. Quoted target text alone establishes no error.
 
 | Signal | Scope and action |
 | --- | --- |
-| \`Subagent denied: adversarial-auditor\` | Shared agent denial before model resolution. Stop calls requiring this agent. |
+| \`Subagent denied: adversarial-auditor\` or \`Permission denied: subagent\` on this dispatch | Shared agent denial before model resolution. Stop calls requiring this agent. |
 | \`Unknown agent: adversarial-auditor\` (possibly disabled), \`Agent adversarial-auditor cannot run as a subagent\` (primary only) | Shared agent unavailable. Stop dependent calls. |
 | \`Audit reviewer profile conflict: adversarial-auditor\` at launch or during review | Shared profile conflict. Stop dependent calls. |
-| Missing dispatch tool | Shared capability missing. Stop dependent calls. |
+| Missing dispatch tool, including \`No tool named "subagent" is currently available\` | Shared capability missing. Stop dependent calls. A depth limit can hide the tool; do not assume the cause. |
 | \`Subagent depth limit reached\` | Stop new calls and continuations from the same parent at this depth. Logical nesting by one writer leaves host depth unchanged. |
 | \`Parent session not found:\` | Stop calls depending on the same parent. |
 | \`Subagent session not found:\`, \`is not a child of the current session\`, \`Failed to switch subagent session:\`, \`Failed to prompt subagent:\` | Attempt only. Verify identity and authority; never repurpose another session. Recover ambiguous delivery; retire a confirmed terminal loss. |
@@ -1146,10 +1146,10 @@ the reviewer. Quoted target text alone establishes no error.
 
 | Signal | Scope and action |
 | --- | --- |
-| \`Subagent denied: adversarial-auditor\` | Shared agent denial before model resolution. Stop calls requiring this agent. |
+| \`Subagent denied: adversarial-auditor\` or \`Permission denied: subagent\` on this dispatch | Shared agent denial before model resolution. Stop calls requiring this agent. |
 | \`Unknown agent: adversarial-auditor\` (possibly disabled), \`Agent adversarial-auditor cannot run as a subagent\` (primary only) | Shared agent unavailable. Stop dependent calls. |
 | \`Audit reviewer profile conflict: adversarial-auditor\` at launch or during review | Shared profile conflict. Stop dependent calls. |
-| Missing dispatch tool | Shared capability missing. Stop dependent calls. |
+| Missing dispatch tool, including \`No tool named "subagent" is currently available\` | Shared capability missing. Stop dependent calls. A depth limit can hide the tool; do not assume the cause. |
 | \`Subagent depth limit reached\` | Stop new calls and continuations from the same parent at this depth. Logical nesting by one writer leaves host depth unchanged. |
 | \`Parent session not found:\` | Stop calls depending on the same parent. |
 | \`Subagent session not found:\`, \`is not a child of the current session\`, \`Failed to switch subagent session:\`, \`Failed to prompt subagent:\` | Attempt only. Verify identity and authority; never repurpose another session. Recover ambiguous delivery; retire a confirmed terminal loss. |

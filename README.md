@@ -331,10 +331,24 @@ by the host, project instructions or other plugins such as Ponytail. This plugin
 does not filter that context. Auditor searches have surfaced earlier report or
 transcript excerpts despite scope instructions.
 
-**Verification limits:** On OpenCode 2.6.6 and 2.6.7, production tarballs
-passed four native registry checks per version: base alone and with the add-on,
-each with default and configured options. The checker verified complete skill
-bodies, paths and `/audit` registration across three reloads without calling a model.
+**Verification limits (OpenCode 2.6.7):** Production tarballs passed native
+registry checks alone and with the add-on, each with default and configured
+options. The checker verified the reviewer profile, complete skill bodies,
+paths and `/audit` across three reloads without calling a model.
+
+Scripted native sessions exercised external reads and directory denial, shell
+approval requests and rejection, scoped Git and checksum grants, explicit
+denial, and the guard under wider permissions. They also exercised profile,
+depth and model errors, continuation, a failed last follow-up and denial
+of a nested question. These runs used scripted decisions. Two separate
+writer exercises checked interpretation of failure accounting, missed pages
+and authoring routes without executing them.
+
+In one blind live trial a scripted parent launched `adversarial-auditor`
+on `xai/grok-4.7#xhigh`. The child read an external synthetic policy through
+EOF (lines 1–2,000 and 2,001–2,100) and identified conflicting requirements
+on lines 2 and 2,053. The fixture allowed only reads of that file and blocked
+an additional search. This demonstrates one reviewer's behavior on one target.
 
 Historically, one live manual `/audit` on 2.6.7 with the earlier `explore`
 workflow assessed a test memo as-is. The primary was
@@ -342,9 +356,9 @@ unavailable at catalog lookup. The writer dispatched a blind `explore` backup,
 matched its completion notice, saved and read back a **Changes Required** report,
 and accurately reported both attempts. The memo stayed unchanged.
 
-Scenario answers test interpretation only. Live coverage excludes failures
-after dispatch, follow-ups, recovery, budget exhaustion, interactive questions,
-Superpowers authoring stages, human approvals and renewed audits.
+Live coverage with the dedicated reviewer excludes end-to-end writer dispatch
+and handoff, failures, follow-ups, recovery, budget exhaustion, interactive
+questions, Superpowers authoring stages, human approvals and renewed audits.
 
 ## Development
 

@@ -170,8 +170,10 @@ Give that directory a `package.json` with `"type": "module"` and
 `"main": "./index.js"`. Set `AUDIT_CHECK_OUTPUT` and `AUDIT_CHECK_EXPECTATIONS` to
 external JSON paths. Expectations contain `bodies` (skill IDs mapped to full expected
 text, or null for absence), `paths` (the same IDs mapped to independently supplied
-exact native skill paths, or null for absence), and `statuses` (expected lines in
-the shared skill). Include the complete shared audit skill in `bodies` and `paths`,
+exact native skill paths, or null for absence), `statuses` (expected lines in
+the shared skill), and `reviewer` (independent literal `id`, `description`,
+`system`, `mode`, `hidden` and ordered `permissions`). The checker also requires
+no preferred reviewer model. Include the complete shared audit skill in `bodies` and `paths`,
 including its expected configuration block; status lines alone cannot verify
 configuration. The checker rejects omitted, null, or blank shared-skill body/path
 expectations. Cover a string-form plugin entry with default options as well as
@@ -180,11 +182,13 @@ Pin upstream paths, not just relative helper availability:
 the builder prompt resolves relative to the preserved brainstorming skill path.
 Remove any old result before launching so a skipped checker cannot pass on stale
 evidence. Require fresh `ok: true` output; the checker compares complete bodies,
-paths, and three skill/command reloads. A missing shared asset instead requires a
-visible load error and no successful checker result.
+paths, reviewer profile and three agent/skill/command reloads. A missing shared
+asset instead requires a visible load error and no successful checker result.
+Check the current server log for the load failure; the CLI may only report an
+unavailable model.
 
 A bounded `opencode run --standalone --model fixture/unavailable 'Load the configured plugins'`
-initializes plugins before failing with `Model unavailable` on OpenCode 2.6.6.
+initializes plugins before failing with `Model unavailable` on OpenCode 2.6.7.
 For no-model checks, deny `provider.use` for `*`, use an empty environment, and
 disable external networking. On macOS, the standalone host needs loopback bind
 and traffic for its local server; denying all `network*` without that exception
@@ -194,3 +198,12 @@ The expected CLI failure alone proves nothing: inspect the
 checker result. Retain credential-free evidence for live verification, then remove
 disposable databases, caches, and unpacked installs. Never ship test fixtures in
 either npm package.
+
+For scripted native sessions, handle auxiliary title generation separately.
+The launch acknowledgement quotes `background-result`; require the actual
+terminal message with the matching session and pending round before continuing.
+Check both the permission request resource and the reply without `--auto`.
+The visible error may be `Permission denied: subagent` even when the tool
+source wraps it as `Subagent denied`. Depth limits may hide the tool entirely.
+For long reads compare returned ranges and content with the source; a read
+past EOF can return the last page again.

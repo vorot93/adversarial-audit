@@ -7,6 +7,11 @@ import checker from './native/check-plugin.js';
 import { skillInfo } from './support/registry.js';
 
 const expectations = {
+  reviewer: {
+    id: 'adversarial-auditor', mode: 'subagent', hidden: false,
+    description: 'Read only', system: 'Review every page',
+    permissions: [{ action: '*', resource: '*', effect: 'deny' }, { action: 'read', resource: '*', effect: 'allow' }],
+  },
   bodies: {
     brainstorming: '# Design fixture\n',
     'writing-plans': null,
@@ -25,7 +30,8 @@ const sources = () => [
   skillInfo('adversarial-audit', '# Adversarial Audit\nbrainstorming: integrated\n'),
 ];
 
-async function check(input: unknown, skills = sources(), replay?: (skills: Skill.Info[]) => void) {
+async function check(input: unknown, skills = sources(), replay?: (skills: Skill.Info[]) => void,
+  profiles: (reloads: number) => object[] = () => [expectations.reviewer]) {
   const parent = join(homedir(), '.superpowers/adversarial-audit/verification');
   await mkdir(parent, { recursive: true });
   const directory = await mkdtemp(join(parent, 'checker-test-'));
@@ -33,6 +39,11 @@ async function check(input: unknown, skills = sources(), replay?: (skills: Skill
   const output = join(directory, 'result.json');
   let skillReloads = 0;
   let commandReloads = 0;
+  let agentReloads = 0;
+  const agent = {
+    list: async () => ({ location: { directory: '/fixture' }, data: structuredClone(profiles(agentReloads)) }),
+    reload: async () => { agentReloads++; },
+  };
   const skill = {
     list: async () => ({ location: { directory: '/fixture' }, data: structuredClone(skills) }),
     reload: async () => { skillReloads++; replay?.(skills); },
@@ -46,11 +57,11 @@ async function check(input: unknown, skills = sources(), replay?: (skills: Skill
     process.env.AUDIT_CHECK_EXPECTATIONS = join(directory, 'expectations.json');
     await writeFile(process.env.AUDIT_CHECK_EXPECTATIONS, JSON.stringify(input));
     // The checker needs only these native read/reload capabilities; real I/O stays real.
-    const ctx = { app: { version: 'fixture' }, skill, command } as unknown as Plugin.Context;
+    const ctx = { app: { version: 'fixture' }, skill, command, agent } as unknown as Plugin.Context;
     let error: unknown;
     try { await checker.setup(ctx); } catch (caught) { error = caught; }
     const result = JSON.parse(await readFile(output, 'utf8'));
-    return { error, result, skillReloads, commandReloads };
+    return { error, result, skillReloads, commandReloads, agentReloads };
   } finally {
     for (const [key, value] of [
       ['AUDIT_CHECK_OUTPUT', previous.output], ['AUDIT_CHECK_EXPECTATIONS', previous.input],
@@ -61,6 +72,24 @@ async function check(input: unknown, skills = sources(), replay?: (skills: Skill
     await rm(directory, { recursive: true, force: true });
   }
 }
+
+test('checker requires the exact reviewer across three reloads', async () => {
+  const result = await check(expectations);
+  expect(result.agentReloads).toBe(3);
+  expect(result.result.reviewer).toEqual(expectations.reviewer);
+  expect((await check({ ...expectations, reviewer: undefined })).result.ok).toBe(false);
+  const profile = expectations.reviewer;
+  for (const n of [0, 1, 2, 3]) {
+    for (const changed of [[], [profile, profile], ...[
+      { description: 'changed' }, { system: 'other' }, { hidden: true }, { mode: 'all' },
+      { model: { id: 'other', providerID: 'test' } }, { permissions: [...profile.permissions].reverse() },
+    ].map(fields => [{ ...profile, ...fields }])]) {
+      const failure = await check(expectations, sources(), undefined, i => i === n ? changed : [profile]);
+      expect(failure.result.ok).toBe(false);
+      expect(failure.agentReloads).toBe(n);
+    }
+  }
+});
 
 test('native checker accepts independent body/path expectations, absent skills, and three reloads', async () => {
   const result = await check(expectations);

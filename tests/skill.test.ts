@@ -119,15 +119,15 @@ test('shared blockers precede substitution', async () => {
   }
   const lines = (await openCodeDispatch()).split('\n').filter(line => line.startsWith('|'));
   for (const [effect, errors] of [
-    ['Shared', ['Subagent denied:', 'Unknown agent:', 'cannot run as a subagent',
-      'Audit reviewer profile conflict: adversarial-auditor', 'Missing dispatch tool']],
+    ['Shared', ['Subagent denied:', 'Permission denied: subagent', 'Unknown agent:', 'cannot run as a subagent',
+      'Audit reviewer profile conflict: adversarial-auditor', 'Missing dispatch tool', 'No tool named "subagent"']],
     ['same parent', ['Subagent depth limit reached', 'Parent session not found:']],
     ['Attempt', ['Subagent session not found:', 'is not a child of the current session',
       'Failed to switch subagent session:', 'Failed to prompt subagent:']],
     ['Candidate', ['model resolution', 'variant', 'lookup failure']],
     ['Evidence gap', ['refused evidence command']],
   ] as const) {
-    for (const error of errors) expect(lines.find(line => line.split('|')[1]?.includes(error))).toContain(effect);
+    for (const error of errors) expect(lines.find(line => line.split('|')[1]?.includes(error)), error).toContain(effect);
   }
 });
 
