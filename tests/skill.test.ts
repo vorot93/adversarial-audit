@@ -58,12 +58,13 @@ test('the shared body names no OpenCode-only mechanism', async () => {
   }
 });
 
-test('OpenCode dispatch uses explore with an explicit model', async () => {
-  const text = await openCodeDispatch();
-  for (const term of ['agent: "explore"', 'explicit `model`', 'opencode.models', '# Your Model']) {
+test('OpenCode dispatch uses the dedicated reviewer with an explicit model', async () => {
+  const text = flat(await openCodeDispatch());
+  for (const term of ['agent: "adversarial-auditor"', 'explicit `model`', 'opencode.models', '# Your Model',
+    "Omit `sessionID` on each attempt's first call", 'same agent, explicit model and returned `sessionID`']) {
     expect(text).toContain(term);
   }
-  expect(text).not.toContain('"general"');
+  expect(text).not.toMatch(/"general"|\bexplore\b|shell remains available/);
 });
 
 test('catalog lookup uses the advertised native form without retrying a denial', async () => {
@@ -92,7 +93,42 @@ test('dispatch distinguishes pending work from denied calls', async () => {
   const ref = flat(await openCodeDispatch());
   expect(ref).toContain('`Subagent completed without a text response.` alone is no assessment');
   for (const token of ['all: true', 'next', 'variants', 'running', 'cancelled',
-    'Subagent denied: explore', 'do not poll', 'this session and this round']) expect(ref).toContain(token);
+    'Subagent denied: adversarial-auditor', 'do not poll', 'this session and this round']) expect(ref).toContain(token);
+});
+
+test('full reads gate approval', async () => {
+  const body = flat(await sharedBody());
+  const assignment = body.split('## Auditor assignment')[1]!.split('### Auditor reply format')[0]!;
+  const reply = body.split('### Auditor reply format')[1]!.split('## Report template')[0]!;
+  const report = body.split('## Report template')[1]!.split('## Findings and dispositions')[0]!;
+  const approval = body.split('**Clean approval**')[1]!.split('## Report and handoff')[0]!;
+  for (const term of ['complete target', 'page to the end', 'shortened lines', 'missing pages']) expect(assignment).toContain(term);
+  for (const section of [reply, report]) {
+    for (const term of ['source', 'revision', 'sections or ranges', 'gaps']) expect(section).toContain(term);
+  }
+  expect(approval).toContain('complete target coverage');
+  expect(body).toContain('against the target boundaries');
+  expect(body).toContain("reliance on the reviewer's account");
+});
+
+test('shared blockers precede substitution', async () => {
+  const scope = flat((await sharedBody()).split('### Decide what happened')[1]!.split('## Auditor conversation')[0]!);
+  expect(scope).toMatch(/Stop immediately.*Shared blocker.*Fail only this candidate/);
+  for (const text of ['every paused parent', 'blocked, zero calls', 'actual calls', 'unused backups', 'affected slots Failed']) {
+    expect(scope).toContain(text);
+  }
+  const lines = (await openCodeDispatch()).split('\n').filter(line => line.startsWith('|'));
+  for (const [effect, errors] of [
+    ['Shared', ['Subagent denied:', 'Unknown agent:', 'cannot run as a subagent',
+      'Audit reviewer profile conflict: adversarial-auditor', 'Missing dispatch tool']],
+    ['same parent', ['Subagent depth limit reached', 'Parent session not found:']],
+    ['Attempt', ['Subagent session not found:', 'is not a child of the current session',
+      'Failed to switch subagent session:', 'Failed to prompt subagent:']],
+    ['Candidate', ['model resolution', 'variant', 'lookup failure']],
+    ['Evidence gap', ['refused evidence command']],
+  ] as const) {
+    for (const error of errors) expect(lines.find(line => line.split('|')[1]?.includes(error))).toContain(effect);
+  }
 });
 
 test('shared body reloads once when host context is missing', async () => {

@@ -75,7 +75,8 @@ and candidate positions, attempt sessions and budgets, pending and retired
 calls, findings, decisions, edits and outcomes. Actual human answers resume
 the immediate parent before proceeding outward. Revising a parent question
 continues that audit. Only one call can be current across all targets. An agent
-denial also applies to paused targets, including their follow-ups.
+denial also applies to paused targets, including their follow-ups. Logical
+nesting in the writer leaves native session depth unchanged.
 
 Question publication requires clean chain approval, a saved report and an outgoing
 presentation matching the handoff baseline. Explicit human per-question overrides are separate records with actual
@@ -90,7 +91,7 @@ approaches presentations always do.
 
 The [OpenCode dispatch reference](skills/adversarial-audit/references/opencode.md)
 owns writer identification, model catalog lookup, and the mechanics of calling
-the `explore` agent. If the reference or configuration is missing, the shared
+the `adversarial-auditor` agent. If the reference or configuration is missing, the shared
 workflow tells the writer to reload the skill once and stop before dispatch if
 either is still missing.
 
@@ -121,7 +122,11 @@ Follow-ups reuse its session and exact model. Index attempts by slot and
 candidate position, since a shared backup can appear again as a primary and
 both sessions can produce `F1`. Each explicit call spends a round. Catalog
 failures before dispatch, host retries and recovery of replies spend none.
-An agent denial rules out all remaining calls to that agent. Blocked candidates
+Shared failures take precedence over substitution: an unavailable reviewer
+or dispatch capability rules out dependent calls across active and paused
+targets. Depth and parent failures apply to that parent. A lost child can be
+local to one attempt. Evidence refusals alone leave gaps without retiring
+the reviewer. Blocked candidates
 have failed coverage with zero calls; unused backups belong to completed slots.
 
 Acknowledgements and `running` notices keep a call pending regardless of text.
@@ -148,7 +153,10 @@ none. For example, edits after an exhausted slot may be waiting for a later
 slot that fails. The pre-edit version remains the baseline even if a failed
 attempt assessed an edit before losing a follow-up.
 
-Clean approval requires matching content, every slot completed, all carried
+The writer checks reported source, revision and ranges against the target
+boundaries and available evidence. It may have only reviewer testimony and
+must say so. Clarifications use the same budget. Clean approval requires
+complete target coverage for each finished slot, matching content, every slot completed, all carried
 blockers resolved and the last slot Approved. Earlier slots must have approved
 or ended Changes Required solely for accepted fixes applied before the next
 review. An Unresolved or Failed slot blocks clean approval. A successful

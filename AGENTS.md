@@ -63,14 +63,20 @@ optional and must resolve to that external directory if used.
 
 - Before changing dispatch, check native tool schemas, V2 [agents](https://opencode.ai/docs/agents)
   and [plugins](https://opencode.ai/docs/build/plugins), and matching release source.
-  OpenCode 2.6.6 references:
-  [catalog](https://github.com/anomalyco/opencode/blob/v2.6.6/packages/core/src/tool/plugin/opencode.ts#L257-L309)
+  OpenCode 2.6.7 references:
+  [catalog](https://github.com/anomalyco/opencode/blob/v2.6.7/packages/core/src/tool/plugin/opencode.ts#L257-L309)
   (substring search, `all`, `next` offsets, exact qualified ID and variant),
-  [subagent](https://github.com/anomalyco/opencode/blob/v2.6.6/packages/core/src/tool/plugin/subagent.ts)
+  [subagent](https://github.com/anomalyco/opencode/blob/v2.6.7/packages/core/src/tool/plugin/subagent.ts)
   (agent permission before model resolution) and
-  [notices](https://github.com/anomalyco/opencode/blob/v2.6.6/packages/core/src/session/subagent-completion.ts)
+  [notices](https://github.com/anomalyco/opencode/blob/v2.6.7/packages/core/src/session/subagent-completion.ts)
   (outstanding work, terminal states and no-text sentinel). Recheck these
   assumptions on host upgrades; exercise pagination with a one-result page.
+- Check [profile updates](https://github.com/anomalyco/opencode/blob/v2.6.7/packages/core/src/agent.ts),
+  [config overrides](https://github.com/anomalyco/opencode/blob/v2.6.7/packages/core/src/config/plugin/agent.ts),
+  [inherited permissions](https://github.com/anomalyco/opencode/blob/v2.6.7/packages/core/src/session.ts#L351)
+  and [before-hook resolution](https://github.com/anomalyco/opencode/blob/v2.6.7/packages/core/src/tool.ts#L709-L750).
+  Exercise the reserved ID as caller and destination, including continuations,
+  broadened grants, aliases and Code Mode. Verify that native denials still apply.
 - Check both [native catalog forms](https://opencode.ai/docs/tools#execute).
   OpenCode 2.6.7 can [expose tools directly](https://github.com/anomalyco/opencode/blob/v2.6.7/packages/core/src/tool.ts#L622-L646)
   as [namespace_tool](https://github.com/anomalyco/opencode/blob/v2.6.7/packages/core/src/tool/runtime.ts#L406-L408):

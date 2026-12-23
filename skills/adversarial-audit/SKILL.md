@@ -81,6 +81,8 @@ Identify the confirmed conversational intent, decisions, and human answers that
 bear on the target, and known drafting models, including subagent contributions.
 Governing inputs may be supplied in a brief; a separate brief file is not required.
 Inspect available context, then ask if essential inputs or authorship are unclear.
+Establish the target boundaries for each revision: sources, sections or ranges
+and governing inputs. Supply these to reviewers without revealing audit history.
 Count drafters of this target, excluding authors of source material alone.
 
 Identify substantive drafting contributions regardless of the agent's role label,
@@ -152,11 +154,25 @@ Add no other review history or earlier attempts on the question itself.
 | Evidence | Writer action |
 | --- | --- |
 | Human instruction or attributable UI action stopping the audit | Stop immediately, even during failure. No failover. Preserve completed work and report cancellation, unfinished and unrun work. |
-| Agent-wide denial | Apply the denial rule below, even inside a nested question. |
 | Ordinary pending call | Wait as the host reference directs. Elapsed time alone never triggers substitution. |
+| Shared blocker confirmed by the host or reviewer | Apply the scope rule below before considering substitution, even inside a nested question. |
+| Evidence access refused or incomplete read, with a usable assessment or clarification | Check coverage and clarify gaps within budget. The access error alone does not retire the attempt. |
 | Unavailable model or variant, or failed catalog lookup | Fail only this candidate. Before dispatch record zero calls; after dispatch keep calls used. |
 | Terminal dispatch, model, provider, rate-limit or tool failure preventing assessment; known call still ambiguous after recovery (including bare child cancellation); final output with neither assessment nor clarification (including empty or refusal) | Retire the attempt as Failed, even on the last allowed follow-up. |
 | Usable assessment or clarification | Continue the review below. A negative verdict, dispute, recovered tool error, missing heading or ordinary exhaustion never triggers substitution. |
+
+**Shared blocker:** identify exactly which calls require the unavailable agent,
+profile, capability or parent. Stop those calls under the same conditions across
+the active target, nested questions and every paused parent. No probes, retries,
+agent changes or backups against that blocker. Continue unaffected work.
+
+Fail the interrupted attempt and any unfinished attempt needing a blocked
+follow-up. Keep actual calls (including rejected dispatches), sessions, budgets,
+last assessed versions, answers, findings, decisions and edits. Mark untried
+dependent candidates Failed (blocked, zero calls, no session or version) and
+affected slots Failed. Preserve completed slots and their unused backups.
+Report gaps without inferring cancellation, model failure or permanent policy.
+Honor known continuing restrictions even on a separately requested fresh audit.
 
 **On candidate failure:** record why, retain prior exchanges, findings, decisions
 and edits, and immediately try the next candidate in this slot without asking.
@@ -166,18 +182,14 @@ an abandoned call may still run. If every candidate fails, mark the slot Failed
 and automatically continue to the next slot, including after a singleton fails.
 Report all coverage gaps at the end, even if every slot failed.
 
-**On agent denial:** make no more calls requiring that agent anywhere in this
-audit, including nested questions and every paused parent. Never retry a known
-denied action, probe, change agents or dispatch a backup. Fail the denied attempt
-and any unfinished attempt needing a denied follow-up, retaining actual usage
-and reviews. Mark remaining candidates requiring the agent Failed (blocked, zero
-calls, no session or version) and affected slots Failed. Preserve completed slots.
-Report missing coverage; do not infer human cancellation. On a separately
-requested fresh audit, honor continuing restrictions visible in policy or human
-instructions. Otherwise use normal permissions at first dispatch; a previous
-rejection alone creates no permanent ban.
-
 ## Auditor conversation
+
+Before accepting any approval, compare reported sources, revision, sections or
+ranges and missing material against the target boundaries and available evidence.
+Disclose reliance on the reviewer's account; never assume access to child history.
+Clarify omissions with that reviewer within budget, even behind an apparent
+approval. A missing heading alone is harmless. An unresolved coverage gap
+leaves the turn Unresolved at exhaustion; leave backups unused.
 
 Read every finding, following host output references or pages if needed. Verify
 claims against the current documents, cited sources, and the human's actual answers
@@ -233,7 +245,8 @@ Target and evidence: identifiers, relevant changes, and governing inputs where a
 For a question: current complete presentation, selection behavior, and changed context.
 Your findings: local IDs, evidence, dispositions, corrections and remaining disagreement.
 Human decisions: actual answers and relevant source context, when applicable.
-Read any new evidence, verify fixes if applicable, address rebuttals, and return your assessment.
+Read the complete current target and new evidence, verify fixes if applicable,
+address rebuttals, and return your assessment with updated coverage and gaps.
 Keep the review read-only and leave the drafting of any further changes to the writer.
 ```
 
@@ -243,7 +256,7 @@ Retain in conversation for each target, including every paused ancestor: origina
 writer, target/version, authorization and ordered slots, slot and candidate
 positions, attempt identities, sessions, models, rounds used/limit, pending
 round and retired calls, outcomes with reviewed versions, unresolved findings,
-dispositions, decisions, edits and any denial.
+dispositions, decisions, edits, coverage and scope of any shared blocker.
 
 Pause for genuine human decisions. A question needing review may run while its
 parent document or question is explicitly paused. Finish the child's own review,
@@ -252,6 +265,7 @@ answer; work outward. Preserve parent sessions, budgets and restrictions.
 Revising the parent's question stays within its current audit.
 
 After interruption or compaction recover that state from available context.
+Reapply known blockers before any new call, including a resumed follow-up.
 If identity, authorization or progress is lost, recover or ask; never guess.
 For a **known** pending call, even with no acknowledgement, use host recovery.
 If delivery or completion remains ambiguous, retire that attempt and continue
@@ -272,7 +286,7 @@ A completed slot takes the outcome of the attempt that finished its review turn:
 
 | Outcome | Condition |
 | --- | --- |
-| Unresolved | Blocking disagreement, missing decision, unrelated unreviewed edit or uncertain validity remains. |
+| Unresolved | Coverage gap, blocking disagreement, missing decision, unrelated unreviewed edit or uncertain validity remains. |
 | Changes Required | Only agreed blocking fixes remain unapplied or unverified by this reviewer. |
 | Approved | The reviewer accepted the version at its last round and the writer has no remaining blocking objection to that assessment. |
 
@@ -308,6 +322,8 @@ Edits awaiting a slot that failed have no approval.
    Changes Required solely for accepted fixes applied before the next review.
    Any Unresolved slot blocks clean approval.
 3. All carried blockers are resolved and the current target matches the baseline.
+4. The writer has checked complete target coverage for every completed slot's
+   assessed version. Unresolved gaps prevent clean approval.
 
 At handoff after a Failed slot, explain how to restore coverage: the human can request a
 fresh audit with a corrected chain. Start each slot from its first candidate
@@ -376,7 +392,9 @@ agreed or provisional. Short designs use a line or two per topic; do not
 demand a full project document for a short design.
 Round: 1 / maxRounds (fill in the limit).
 
-Read the complete target and relevant inputs. Independently check consequential
+Read the complete target and relevant inputs; page to the end. Identify shortened lines,
+missing pages and inaccessible sections. Report gaps even if no defects surfaced.
+Never seek a denied source through another route. Independently check consequential
 claims against primary evidence. Look for contradictions, unsupported assumptions,
 missing cases or counterevidence, and conclusions or priorities that do not follow.
 For example, verify a code-review report against the relevant revision, tests, and
@@ -414,6 +432,9 @@ clarification. State any input you could not examine.
 ## Assessment
 Approved / Changes required / Clarification needed
 
+## Reading coverage
+For each source: revision, sections or ranges read, gaps and unverified material.
+
 ## Findings
 - F1 — Blocking or advisory — target location
   Claim or omission, consequence, and citations to evidence.
@@ -439,6 +460,8 @@ Chain: clean approval or gaps; baseline version or none; current target match
 Slot N: Approved / Changes Required / Unresolved / Failed / Cancelled / unfinished / unrun
 - N.A: exact model reference, session or none, rounds used/limit, outcome,
   last actually reviewed version or none, reason for failure or abandonment.
+  For this attempt: source, revision, sections or ranges read, checks, reliance
+  on reviewer testimony, gaps and scope of any shared blocker.
   Include blocked candidates as Failed with zero calls. List unused backups
   separately from unfinished attempts and unrun candidates. Repeat for all slots.
 

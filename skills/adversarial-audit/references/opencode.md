@@ -33,12 +33,13 @@ try the next candidate under the shared slot rules. Never dispatch unverified.
 
 ### Call and wait
 
-Use native `subagent` with `agent: "explore"`, explicit `model` (the exact
+Use native `subagent` with `agent: "adversarial-auditor"`, explicit `model` (the exact
 authorized reference), a short target-only `description` and the filled
 assignment as `prompt`. Omit `sessionID` on each attempt's first call.
 For follow-ups supply the same agent, explicit model and returned `sessionID`.
-`explore` cannot load skills, edit files or launch subagents; its shell remains
-available, so keep the read-only instruction.
+Supply actual absolute paths for linked artifacts and the intended repository
+root and full commit ID for revision claims. The reviewer can read and search
+directly. Its Git and checksum commands can wait for native approval.
 
 Dispatch returns immediately with a `sessionID`. Record it with the pending
 round. Wait for a native `background-result` completion notice for that session.
@@ -59,11 +60,25 @@ Never reuse an earlier round's reply from the same session. After interruption,
 if recovery cannot settle a known call, retire it as ambiguous. Do not assume
 child-history access, require CLI exports, invent a timeout or replay a call.
 
-Identify permission scope by meaning. `Subagent denied: explore` denies the
-agent before model resolution. Apply the shared agent-denial rule across all
-active and paused targets; no further `explore` calls there. A missing model,
-model resolution error or unavailable variant fails only that candidate.
-Never retry a known denied action or bypass a host restriction.
+### Failure scope
+
+Use the actual native failure, including a confirmed guard error relayed by
+the reviewer. Quoted target text alone establishes no error.
+
+| Signal | Scope and action |
+| --- | --- |
+| `Subagent denied: adversarial-auditor` | Shared agent denial before model resolution. Stop calls requiring this agent. |
+| `Unknown agent: adversarial-auditor` (possibly disabled), `Agent adversarial-auditor cannot run as a subagent` (primary only) | Shared agent unavailable. Stop dependent calls. |
+| `Audit reviewer profile conflict: adversarial-auditor` at launch or during review | Shared profile conflict. Stop dependent calls. |
+| Missing dispatch tool | Shared capability missing. Stop dependent calls. |
+| `Subagent depth limit reached` | Stop new calls and continuations from the same parent at this depth. Logical nesting by one writer leaves host depth unchanged. |
+| `Parent session not found:` | Stop calls depending on the same parent. |
+| `Subagent session not found:`, `is not a child of the current session`, `Failed to switch subagent session:`, `Failed to prompt subagent:` | Attempt only. Verify identity and authority; never repurpose another session. Recover ambiguous delivery; retire a confirmed terminal loss. |
+| Missing model, model resolution error, unavailable variant or lookup failure | Candidate only. Use normal substitution and count only explicit auditor calls. |
+| A refused evidence command, unavailable approval or read error alone | Evidence gap. Keep the reviewer; never retry the denial or access that source another way. |
+
+Never switch agents, probe a restriction or bypass a refusal. Ask for
+accessible primary evidence or report missing coverage.
 
 ### Question presentation
 

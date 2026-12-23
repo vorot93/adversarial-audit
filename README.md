@@ -4,7 +4,7 @@ Find blind spots in work, claims, and reasoning with reviewers you choose in
 OpenCode. `adversarial-audit` provides `/audit` and the
 shared workflow. The optional `superpowers-adversarial-audit` plugin adds automatic
 stages to Superpowers **7.1.0** brainstorming and writing-plans. Auditors run as
-OpenCode's `explore` agent. Each required review is a **slot**. You can give
+OpenCode's `adversarial-auditor` agent. Each required review is a **slot**. You can give
 each slot an ordered list of backups in case its first choice fails.
 
 For design and plan authoring: write → self-review → blind audit → human
@@ -174,7 +174,7 @@ authorship requires an explicit handoff and a separate audit.
 
 The writer visits slots in order and checks each candidate's exact catalog ID
 and requested variant only when needed. Each dispatched candidate starts a
-fresh blind `explore` session with the current target, evidence and decisions.
+fresh blind `adversarial-auditor` session with the current target, evidence and decisions.
 The writer withholds review history. Follow-ups continue the same session and model.
 For as-is work the reviewer finishes once the writer has checked the assessment,
 even with verified defects. When revising, review continues to approval or the
@@ -183,7 +183,7 @@ triggers a backup.
 
 - If lookup fails or the candidate is unavailable, the writer records why
   and tries the next candidate without spending an auditor call.
-- A terminal failure, refusal or empty response also triggers automatic
+- A candidate-specific terminal failure, refusal or empty response also triggers automatic
   substitution, even on a final follow-up. Every substitute gets a full
   `maxRounds` budget. Each explicit call counts, including failed calls.
 - The writer waits through acknowledgements and `running` notices. There is
@@ -193,9 +193,11 @@ triggers a backup.
   run and incur costs alongside its replacement. Explicitly stopping the audit
   ends it without failover.
 - If all candidates fail, the slot is **Failed** and review continues to
-  the next slot. A denial of `explore` blocks further calls across this audit,
-  including nested questions and paused parents. The writer records affected
-  slots as Failed and untried candidates as blocked with zero calls.
+  the next slot. A missing, conflicting, primary-only or denied reviewer, missing
+  dispatch tool, depth limit or missing parent stops all calls that depend on
+  it, including paused follow-ups and nested questions. The writer records
+  affected slots as Failed and untried affected candidates as blocked with
+  zero calls. A refused evidence command alone leaves an evidence gap.
 
 ### Reports and approval
 
@@ -204,7 +206,11 @@ model, outcome and last reviewed version (or none). General audits still
 deliver verified findings and gaps. One failed attempt can be covered by a
 substitute; a Failed slot always prevents clean approval.
 
-Clean approval requires every slot to finish, the final slot to approve, and
+The reviewer reads the entire target and reports sources, versions, sections
+or ranges and any gaps. The writer checks those against the target, clarifies
+omissions within budget and discloses reliance on the reviewer's account.
+Clean approval requires complete coverage in every finished review,
+every slot to finish, the final slot to approve, and
 the current target to match the version reviewed by the last completed slot.
 Earlier slots must have approved or required only accepted fixes applied before
 the next review. Unresolved slots and outstanding blockers prevent approval.
@@ -312,7 +318,7 @@ loaded and permitted. The automatic stages require Superpowers. Registry
 integration status is separate from native permission denials.
 
 The writer runs the audit using ordinary native tools and permissions. Failover,
-round limits, read-only auditing and human gates depend on instruction following.
+round limits, complete reading and human gates depend on instruction following.
 There is no watchdog to resume an idle writer or recover lost context.
 The complete workflow and report templates live in the
 [shared skill](skills/adversarial-audit/SKILL.md).
@@ -327,7 +333,8 @@ passed four native registry checks per version: base alone and with the add-on,
 each with default and configured options. The checker verified complete skill
 bodies, paths and `/audit` registration across three reloads without calling a model.
 
-One live manual `/audit` on 2.6.7 assessed a test memo as-is. The primary was
+Historically, one live manual `/audit` on 2.6.7 with the earlier `explore`
+workflow assessed a test memo as-is. The primary was
 unavailable at catalog lookup. The writer dispatched a blind `explore` backup,
 matched its completion notice, saved and read back a **Changes Required** report,
 and accurately reported both attempts. The memo stayed unchanged.
