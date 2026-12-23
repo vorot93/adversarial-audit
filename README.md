@@ -65,6 +65,50 @@ selects the second package from this same Git repository. The packages load Type
 directly through OpenCode's Bun runtime; installation requires no compilation.
 Keep Superpowers pinned to **7.1.0** for the supported authoring workflows.
 
+### Native reviewer access
+
+The base plugin automatically registers a visible, subagent-only
+`adversarial-auditor` with no preferred model. Build and Plan can normally call
+it outside an audit too. The plugin grants callers no new permissions. Review
+any restrictions you placed on `explore`: they don't cover this ID. For example,
+to deny launches from Plan, add this rule to that agent's `permissions`:
+
+```json
+{ "action": "subagent", "resource": "adversarial-auditor", "effect": "deny" }
+```
+
+Set `agents.adversarial-auditor.disabled` to `true` to remove it. Hiding it
+still permits exact-ID calls. A preferred model override yields to the explicit
+audit model. The ID is reserved: the plugin leaves earlier definitions intact
+but guards the ID even on collision. If you see `Audit reviewer profile conflict:
+adversarial-auditor`, rename a competing agent or remove overrides of the
+description, system prompt or mode. Missing host APIs fail plugin setup.
+
+The reviewer can read and search files (including external paths by default),
+fetch pages and search the web. Use the actual absolute path for linked files
+and directories: directory checks are lexical. Restrict `external_directory`
+on the reviewer as needed. Native reads ask about `*.env` and `*.env.*` except
+`*.env.example`; search and shell have their own permissions and do not enforce
+those read prompts. Keep secrets out of scope.
+
+Shell asks for approval by default. For unattended evidence checks, allow only
+the required `shell` resources on this agent:
+
+```text
+git --no-pager --no-lazy-fetch rev-parse --verify HEAD
+git --no-pager --no-lazy-fetch rev-parse --show-toplevel
+git --no-pager --no-lazy-fetch cat-file -t *
+git --no-pager --no-lazy-fetch cat-file blob *
+sha256sum -- *
+```
+
+The guard limits `*` to one full object ID, `REV:PATH` or checksum basename,
+respectively. Git runs in the session directory. Checksums require the absolute
+containing directory. Unsupported paths, refusals and unavailable approvals
+can leave evidence gaps. The guard blocks writes, delegation, indirect tools
+and other commands even with broader grants. It trusts OpenCode, installed
+plugins, the operator and executable environment; it provides no OS sandbox.
+
 For a local checkout, run `bun install --production` at the repository root.
 Configure its absolute directory for the base and its
 `plugins/superpowers-adversarial-audit` directory for the add-on.

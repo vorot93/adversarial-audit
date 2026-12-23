@@ -1,4 +1,6 @@
-import type { Plugin, Skill } from '@opencode/plugin';
+import type { Agent, Plugin, Skill } from '@opencode/plugin';
+import type { AgentEditor } from '@opencode/plugin/promise/agent';
+import type { ToolHooks } from '@opencode/plugin/promise/tool';
 import type { CommandDefinition, CommandEditor } from '@opencode/plugin/promise/command';
 import type { SkillEditor } from '@opencode/plugin/promise/skill';
 import type { Registration, Transform } from '@opencode/plugin/promise/registration';
@@ -55,6 +57,33 @@ function transforms<Editor>(rebuild: (callbacks: readonly ((editor: Editor) => v
 
 export function registry(source: readonly Skill.Info[] = sourceSkills(), faults: RegistryFaults = {}) {
   const originals = structuredClone(source);
+  const agents = new Map<string, Agent.Info>();
+  let defaultAgent: string | undefined;
+  type Draft = NonNullable<ReturnType<AgentEditor['get']>>;
+  const agent = transforms<AgentEditor>(callbacks => {
+    agents.clear();
+    defaultAgent = 'build';
+    const get = (id: string) => structuredClone(agents.get(id)) as Draft | undefined;
+    const editor: AgentEditor = {
+      get, list: () => [...agents.keys()].map(id => get(id)!),
+      default(id) { defaultAgent = id; },
+      remove(id) { agents.delete(id); },
+      update(id, change) {
+        const draft: Draft = get(id) ?? {
+          id: id as Agent.ID, name: id as Agent.Info['name'], mode: 'primary', hidden: false,
+          request: { settings: {}, headers: {}, body: {} },
+          permissions: [{ action: '*', resource: '*', effect: 'allow' }],
+        };
+        change(draft);
+        agents.set(id, structuredClone(draft));
+      },
+    };
+    editor.update('build', () => {});
+    callbacks.forEach(callback => callback(editor));
+  });
+  agent.replay();
+  type Before = ToolHooks['execute.before'];
+  const hooks = new Set<(event: Before) => Promise<void> | void>();
   let skills = new Skills(originals, faults);
   const commands = new Map<string, CommandDefinition>();
   const skill = transforms<SkillEditor>(callbacks => {
@@ -70,7 +99,9 @@ export function registry(source: readonly Skill.Info[] = sourceSkills(), faults:
   });
   return {
     get skills() { return skills; }, commands, skill, command,
-    rebuild() { skill.replay(); command.replay(); },
+    agents, agent, hooks, get defaultAgent() { return defaultAgent; },
+    async before(event: Before) { for (const hook of hooks) await hook(event); },
+    rebuild() { agent.replay(); skill.replay(); command.replay(); },
   };
 }
 
@@ -81,14 +112,26 @@ export function pluginContext(
   options: Plugin.Context['options'] = {},
 ) {
   const registrations: Registration[] = [];
-  function domain<Editor>(transform: Transform<Editor>) {
-    return strictCapabilities({ transform: async (callback: (editor: Editor) => void) => {
+  function domain<Editor>(transform: Transform<Editor>, extra = {}) {
+    return strictCapabilities({ ...extra, transform: async (callback: (editor: Editor) => void) => {
       const registration = await transform(callback);
       registrations.push(registration);
       return registration;
     } });
   }
   const ctx = strictCapabilities({
+    agent: domain(host.agent.transform, {
+      list: async () => ({ data: structuredClone([...host.agents.values()]), location: 'test' }),
+    }),
+    tool: strictCapabilities({
+      async hook(name: string, callback: Parameters<typeof host.hooks.add>[0]) {
+        if (name !== 'execute.before') throw new Error(`Unexpected hook ${name}`);
+        host.hooks.add(callback);
+        const registration = { dispose: async () => { host.hooks.delete(callback); } };
+        registrations.push(registration);
+        return registration;
+      },
+    }),
     options, session, skill: domain(host.skill.transform), command: domain(host.command.transform),
   }) as unknown as Plugin.Context;
   return { ctx, async dispose() {

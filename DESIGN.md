@@ -20,7 +20,27 @@ context or that context can be recovered.
 This boundary deliberately excludes a custom audit runner, reconstructed history,
 response-delivery protocol, audit-state store, or extra filesystem/permission
 layer. Those mechanisms would duplicate the host and move review decisions away
-from the writer. Read-only auditing relies on instructions and native permissions.
+from the writer.
+
+## Reviewer identity and access
+
+The base installs an execution guard before adding a visible, subagent-only
+`adversarial-auditor`. It leaves existing IDs and default selection alone.
+Configuration runs after plugin transforms and session grants can reach
+children. Consequently a deny-first permission list alone cannot constrain
+the effective tools. On launch, continuation and each reviewer tool use, the
+guard looks up the current system, description and mode. Visibility and model
+preferences are operator choices. A missing or primary-only launch retains
+its native diagnostic. The caller check takes precedence so a reviewer cannot
+delegate even to itself.
+
+Only direct, matching, unnamespaced read/search tools and narrowly parsed
+foreground evidence commands proceed to native checks. Explicit checksum
+workdirs expose the directory to native policy because the scanner need not
+recognize the operand. The plugin neither executes commands nor resolves links.
+It relies on actual paths, trusted binaries and plugins, including any later
+hook that can rewrite a call. Full reading and staying within the assignment
+remain reviewer responsibilities.
 
 The user owns reviewer independence. The writer looks up the latest drafting
 model's mapping, using its own when there is no model drafter. Authorship

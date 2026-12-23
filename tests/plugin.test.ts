@@ -51,7 +51,7 @@ async function assertManual({ host, prompt }: Awaited<ReturnType<typeof loaded>>
   });
 }
 
-test('registers golden skills and one native command using only transforms and prompt', async () => {
+test('registers golden skills and one native command without starting a session', async () => {
   const shared = await sharedSkill();
   const result = await loaded();
   assertGolden(result.host);
@@ -242,6 +242,8 @@ test('shared asset read failure rejects setup before any registration', async ()
   const read = spyOn(fs, 'readFileSync').mockImplementationOnce(() => { throw error; });
   try {
     await expect(plugin.setup(pluginContext(host, session).ctx)).rejects.toBe(error);
+    expect(host.hooks.size).toBe(0);
+    expect([...host.agents.keys()]).toEqual(['build']);
     expect(host.skills.list()).toEqual(sourceSkills());
     expect(host.skills.get(auditID)).toBeUndefined();
     expect(host.commands.size).toBe(0);

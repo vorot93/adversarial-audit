@@ -78,6 +78,10 @@ test('the two source-only tarballs register independently and compose with Super
     maxRounds: 2,
   }).ctx);
   expect(host.commands.has('audit')).toBe(true);
+  expect(host.agents.get('adversarial-auditor')).toMatchObject({
+    mode: 'subagent', hidden: false, system: expect.stringContaining('complete target'),
+  });
+  expect(host.hooks.size).toBe(1);
   const base = host.skills.get('adversarial-audit')!;
   expect(base.description).toBe((await sharedSkill()).description);
   expect(base.content).toContain('## Configuration\n\n');
@@ -100,7 +104,9 @@ test('the two source-only tarballs register independently and compose with Super
 test('the packages exclude each other, tests, and runtime host imports', async () => {
   expect(await readdir(new URL('skills/', packed[0]!))).toEqual(['adversarial-audit']);
   expect(await readdir(new URL('skills/adversarial-audit/references/', packed[0]!))).toEqual(['opencode.md']);
-  expect((await readdir(new URL('src/', packed[0]!))).sort()).toEqual(['command.ts', 'index.ts', 'options.ts', 'skill.ts']);
+  expect((await readdir(new URL('src/', packed[0]!))).sort()).toEqual([
+    'command.ts', 'evidence.ts', 'index.ts', 'options.ts', 'reviewer.ts', 'skill.ts',
+  ]);
   expect(await readdir(packed[1]!)).not.toContain('skills');
   expect(await readFile(new URL('NOTICE', packed[1]!), 'utf8')).toContain('Copyright (c) 2025 Jesse Vincent');
   const transpiler = new Bun.Transpiler({ loader: 'ts' });

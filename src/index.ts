@@ -3,6 +3,7 @@ import { fileURLToPath } from 'node:url';
 import type { Plugin, Skill } from '@opencode/plugin';
 import { createAuditCommand } from './command.js';
 import { parseOptions } from './options.js';
+import { registerReviewer } from './reviewer.js';
 import { AUDIT_SKILL_ID, parseSkillFile, renderAuditSkill } from './skill.js';
 
 const skillURL = new URL('../skills/adversarial-audit/SKILL.md', import.meta.url);
@@ -21,6 +22,7 @@ export default {
       description,
       path: fileURLToPath(skillURL) as Skill.Info['path'],
     };
+    await registerReviewer(ctx);
     await ctx.skill.transform(editor => {
       editor.add({ ...metadata, content: renderAuditSkill(body, dispatch, options) });
     });
