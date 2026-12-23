@@ -218,7 +218,10 @@ assumptions, saves the short design, self-reviews and audits it, then submits
 the complete presentation (including the approval request) for question review
 even if the question or recommendation alone would be exempt. The human must
 approve the reviewed file before planning. An answer changing the design
-invalidates both reviews.
+invalidates both reviews. These two shortcuts replace the ordinary separate
+approaches message and prior size decision. Elsewhere the reviewed approaches
+message precedes writing even for one viable approach. The design distinguishes
+human choices, delegated decisions and proposals.
 
 Whole-body input and output hashes are deliberate compatibility boundaries.
 Matching isolated headings or fragments could silently drop upstream requirements.

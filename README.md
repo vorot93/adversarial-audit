@@ -27,7 +27,10 @@ and audited design, then question review of the entire presentation. Planning
 waits for your approval of that reviewed file. Answering the question alone
 doesn't approve it; a change to the design triggers renewed review. If you
 haven't set a size, the writer labels the short format as provisional for
-review. You can override it.
+review. You can override it. Both shortcuts label the proposed approach as
+the writer's choice. Otherwise, even a single viable approach gets its own
+reviewed message before drafting. You choose or delegate that decision,
+and the writer establishes the design size before writing.
 
 The model driving the audit verifies each auditor's findings and recommendations
 independently and writes the final report. Auditors flag issues and suggest

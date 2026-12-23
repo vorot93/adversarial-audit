@@ -157,7 +157,7 @@ test('brainstorming loads question review before even a single mandatory approac
     const flat = content.replace(/\s+/g, ' ');
     expect(content.indexOf('## Question Review')).toBeLessThan(content.indexOf('## Look Before You Ask'));
     expect(flat).toContain('Throughout active brainstorming, including reentry, load the native `adversarial-audit` skill before presenting');
-    expect(flat).toContain('**Lay out the approaches.** Complete Question Review before presenting this message, including when only one approach is viable.');
+    expect(flat).toContain('On the ordinary route, complete Question Review before presenting a separate message, even when only one approach is viable.');
     expect(flat).toContain("writing-plans' execution-method menu is exempt");
     expect(flat).toContain('Menus actually presented while brainstorming is active still receive Question Review');
   }

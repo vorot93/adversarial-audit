@@ -23,10 +23,10 @@ why?
   They'll tell you what to change.
 - **Something non-trivial is missing.** Start the conversation.
 
-Before you start implementing, you must, in order:
+On the ordinary route to a written design, follow this sequence:
 
-1. Lay out the approaches in a message of their own, and have your
-   human partner pick one (see Lay out the approaches).
+1. Lay out the approaches in their own reviewed message. Get their choice
+   or state yours if delegated, then establish the size.
 2. Write the design doc, short or full (see Size the Work).
 3. Complete the applicable builder check, Spec Self-Review, and Adversarial
    Review, then get their approval of the current doc (see Human Document Review).
@@ -136,7 +136,7 @@ Move the work forward, with one of these:
   gets built, ask about the one that would change it most; when its
   choices can be named, sketch each concretely, with what it trades off
   and which you'd pick. If nothing like that is open, there's one
-  sensible way: complete First-Reply Review before showing the approach,
+  sensible way: complete First-Reply Review before showing your proposal,
   why the others don't fit, and the short design in a few lines, then
   present the reviewed version through Human Document Review.
   Specs are often incomplete, so confirm before you build on one.
@@ -158,7 +158,7 @@ brainstorming:
   design discussion): end there. They want this conversation.
 - **They didn't:** they may not want a conversation at all. If asking a
   question, complete First-Reply Review before showing it alongside your
-  concrete default design, then present the reviewed version through Human
+  concrete default design as your proposal, then present the reviewed version through Human
   Document Review. Follow the question with what they'd see and do and
   the rules that matter (up to 200-300 words); include how only if they
   raised it. Request approval of the reviewed file, not just the default.
@@ -226,18 +226,19 @@ beats a question.
 would help, go look: deeper into their codebase or project, their own
 files and data, or the web. Say what you looked for and what you found.
 
-**Lay out the approaches.** Complete Question Review before presenting this message,
-including when only one approach is viable. Once you understand what they want, and
-before you write anything up, put the ways of building it in a message
-of its own. Come up with several real alternatives and drop the weak
+**Lay out the approaches.** For either First-Reply Review shortcut, include
+the approach and rationale in the combined presentation instead.
+On the ordinary route, complete Question Review before presenting a separate
+message, even when only one approach is viable. Establish the choice and
+size before writing the design. Consider real alternatives and drop the weak
 ones, including any that work against why they want it and any the
 existing work rules out. Sketch the two or three that remain concretely
 enough to picture, grounded in what the project actually does, with what
 each trades off. Recommend one and say why, then ask which way they want
 to go; if they've handed you the how, say you'll go with your pick
 instead. When there's genuinely one sensible way, say so in that
-message and explain why the others don't fit; the design comes in the
-next one. This is for how it gets built; for what they want, get them
+message and explain why the others don't fit. Save the design for a later
+message. This is for how it gets built; for what they want, get them
 describing first.
 
 **Show, don't tell.** Whenever seeing would help more than reading,
@@ -282,8 +283,9 @@ message. Once they've accepted, put a mockup next to the description.
 
 ## Size the Work
 
-Once you understand what they want and they've picked an approach, say
-how big the work is in plain words. They can override it.
+Ordinarily, after their choice or your delegated decision, state the size
+before writing. For both first replies, label the short size provisional
+unless already agreed. They can override it.
 
 | Size | The design doc |
 |------|----------------|
@@ -291,10 +293,10 @@ how big the work is in plain words. They can override it.
 | A small change | a short one: what you already covered together, written down |
 | A project | the full written design (below) |
 
-Short or full, the design doc has an **Approaches** part: the two or
-three ways you considered building it, what each trades off, which one
-they picked, and why. They pick in the conversation, before you write
-the doc.
+Short or full, the **Approaches** part records the alternatives, trade-offs,
+reasons for ruling any out and rationale for the choice. Distinguish their
+choice from your delegated decision. In either shortcut label your proposal
+as yours until they approve the reviewed file.
 
 If it grows mid-task, stop, say so, and step up a size.
 If a short design becomes project-sized, write the full design, complete its
@@ -398,6 +400,8 @@ and the gate goes with it. A spike they said yes to may be built; it
 stays labeled throwaway, and keeping what it produced is a new request
 that comes back through this gate.
 
+For both first replies, wait for approval of the reviewed file even if
+they answer the question or override question review.
 After either design size completes its applicable builder check, self-review,
 audit, and human document approval, invoke superpowers:writing-plans and no other
 skill. This handoff applies to software and non-software designs alike.
@@ -410,7 +414,7 @@ skill. This handoff applies to software and non-software designs alike.
 | "I'll offer a menu of what they might want" | Options steer. Ask them to describe it first. |
 | "I'll fill in sensible defaults" | Good. Say them out loud. A default they never heard is one they couldn't reject. |
 | "They may need more than they asked for" | They told you what they want. Note the limit in a line and build what they asked. |
-| "I've answered their questions, so I'll write the doc" | Lay out the approaches first, in a message of their own (or, when nothing was open from the start, in your first message's short design). |
+| "I've answered their questions, so I'll write the doc" | Ordinarily present approaches separately first. Use First-Reply Review for both shortcuts: nothing open with one viable approach, or a proposed default beside a question. |
 | "I should explain the process first" | Ask your question. The process shows itself. |
 | "They said 'sounds good' to the idea" | Approval covers what you showed them. A design doc you haven't written isn't approved. |
 | "The spike works, I'll keep building on it" | Keeping it is a new request. Back through the gate. |

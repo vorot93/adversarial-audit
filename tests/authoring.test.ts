@@ -66,6 +66,42 @@ test('shared spec intake and auditor assignment distinguish provisional from agr
   expect(between(audit, 'For a spec:', 'Round: 1')).toContain('identify the bar as agreed or provisional');
 });
 
+for (const [source, body] of [
+  ['golden', expected('brainstorming')],
+  ['adapted', adaptSkill('brainstorming', fixture('brainstorming')).content],
+]) describe(source, () => {
+  const text = flat(body);
+  const approaches = between(text, '**Lay out the approaches.**', '**Show,');
+  test('both first replies defer ordinary sequencing', () => {
+    const sizing = between(text, '## Size the Work', '## The Written Design');
+    expect(sizing).toContain('provisional');
+    expect(sizing).toContain('both first replies');
+    expect(sizing).toContain('your proposal');
+    expect(sizing).not.toContain('They pick in the conversation');
+    for (const route of [between(text, 'sensible way:', 'Specs are often incomplete'),
+      between(text, "**They didn't:**", 'If they tell you instead')]) {
+      expect(route).toContain('your proposal');
+    }
+    const gate = between(text, '## First-Reply Review', '## Question Review');
+    expectInOrder(gate, ['save the short design', 'Spec Self-Review', 'Adversarial Review',
+      'handoff baseline', 'Question Review of the entire', 'Only approval of the current reviewed file']);
+    expect(between(text, '<HARD-GATE>', '</HARD-GATE>')).toContain('both first replies');
+    expect(text).toContain('Accepting a proposal is not opting out.');
+  });
+  test('ordinary single approach stays separate', () => {
+    expect(approaches).toContain('First-Reply Review');
+    expectInOrder(approaches, ['ordinary route', 'Question Review', 'separate message',
+      'only one approach', 'before writing']);
+    expect(approaches).not.toContain('the design comes in the next one');
+    expectInOrder(text, ['On the ordinary route', '1. Lay out', 'delegated', 'size', '2. Write']);
+  });
+  test('reminder preserves both shortcuts', () => {
+    const reminder = between(text, "I've answered their questions", 'I should explain');
+    expect(reminder).toContain('both');
+    expect(reminder).not.toContain('when nothing was open from the start');
+  });
+});
+
 describe('adapted brainstorming', () => {
   const text = flat(adaptSkill('brainstorming', fixture('brainstorming')).content);
 

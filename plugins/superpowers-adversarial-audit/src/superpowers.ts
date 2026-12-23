@@ -12,7 +12,7 @@ export interface SkillAdaptation {
 export const supportedHashes: Record<SupportedSkill, { baseline: string; transformed: string }> = {
   brainstorming: {
     baseline: '1ac507da18e21e32f77f54956ff67c698efa9a309b3475d2b9635d4ea3084758',
-    transformed: '4631215132d40b4eaff1f91b1d0bb94b9ed59b7ebbb60c9f7b5e4b8ebe214a60',
+    transformed: '3f89e6a1cf4efa2fe436fe3a1d693fa23477b673b44b64427981ba65af4a5149',
   },
   'writing-plans': {
     baseline: '288d019457dac86663279fc2f6f7b1213b639b23d7476ef30184b1fe0f89b0b4',
@@ -25,6 +25,14 @@ const auditStatus = 'Audit: <each slot’s outcome; each attempt’s model, outc
 const edits: Record<SupportedSkill, readonly (readonly [string, string])[]> = {
   brainstorming: [
     [
+      'Before you start implementing, you must, in order:\n\n'
+        + '1. Lay out the approaches in a message of their own, and have your\n'
+        + '   human partner pick one (see Lay out the approaches).',
+      'On the ordinary route to a written design, follow this sequence:\n\n'
+        + '1. Lay out the approaches in their own reviewed message. Get their choice\n'
+        + '   or state yours if delegated, then establish the size.',
+    ],
+    [
       "If nothing is open when you write your first message and there's one\n"
         + 'sensible way, steps 1 to 3 happen in that message (see Your First\nMessage).',
       'For either first-message short design, First-Reply Review replaces the\n'
@@ -36,7 +44,7 @@ const edits: Record<SupportedSkill, readonly (readonly [string, string])[]> = {
         + "  why the others don't fit, and the design in a few lines) and ask them\n"
         + '  to approve it. Their approval covers the approach and the design: write\n'
         + '  the short design doc as approved and go on to the plan.',
-      'complete First-Reply Review before showing the approach,\n'
+      'complete First-Reply Review before showing your proposal,\n'
         + "  why the others don't fit, and the short design in a few lines, then\n"
         + '  present the reviewed version through Human Document Review.',
     ],
@@ -54,7 +62,7 @@ const edits: Record<SupportedSkill, readonly (readonly [string, string])[]> = {
         + '  doc as you stated it and go on to the plan.',
       'If asking a\n'
         + '  question, complete First-Reply Review before showing it alongside your\n'
-        + '  concrete default design, then present the reviewed version through Human\n'
+        + '  concrete default design as your proposal, then present the reviewed version through Human\n'
         + "  Document Review. Follow the question with what they'd see and do and\n"
         + '  the rules that matter (up to 200-300 words); include how only if they\n'
         + '  raised it. Request approval of the reviewed file, not just the default.\n'
@@ -110,9 +118,38 @@ const edits: Record<SupportedSkill, readonly (readonly [string, string])[]> = {
         + '## Look Before You Ask',
     ],
     [
-      '**Lay out the approaches.** Once you understand what they want, and',
-      '**Lay out the approaches.** Complete Question Review before presenting this message,\n'
-        + 'including when only one approach is viable. Once you understand what they want, and',
+      '**Lay out the approaches.** Once you understand what they want, and\n'
+        + 'before you write anything up, put the ways of building it in a message\n'
+        + 'of its own. Come up with several real alternatives and drop the weak',
+      '**Lay out the approaches.** For either First-Reply Review shortcut, include\n'
+        + 'the approach and rationale in the combined presentation instead.\n'
+        + 'On the ordinary route, complete Question Review before presenting a separate\n'
+        + 'message, even when only one approach is viable. Establish the choice and\n'
+        + 'size before writing the design. Consider real alternatives and drop the weak',
+    ],
+    [
+      "message and explain why the others don't fit; the design comes in the\nnext one.",
+      "message and explain why the others don't fit. Save the design for a later\nmessage.",
+    ],
+    [
+      "Once you understand what they want and they've picked an approach, say\n"
+        + 'how big the work is in plain words. They can override it.',
+      'Ordinarily, after their choice or your delegated decision, state the size\n'
+        + 'before writing. For both first replies, label the short size provisional\n'
+        + 'unless already agreed. They can override it.',
+    ],
+    [
+      'Short or full, the design doc has an **Approaches** part: the two or\n'
+        + 'three ways you considered building it, what each trades off, which one\n'
+        + 'they picked, and why. They pick in the conversation, before you write\nthe doc.',
+      'Short or full, the **Approaches** part records the alternatives, trade-offs,\n'
+        + 'reasons for ruling any out and rationale for the choice. Distinguish their\n'
+        + 'choice from your delegated decision. In either shortcut label your proposal\n'
+        + 'as yours until they approve the reviewed file.',
+    ],
+    [
+      "Lay out the approaches first, in a message of their own (or, when nothing was open from the start, in your first message's short design).",
+      'Ordinarily present approaches separately first. Use First-Reply Review for both shortcuts: nothing open with one viable approach, or a proposed default beside a question.',
     ],
     [
       'If it grows mid-task, stop, say so, and step up a size.',
@@ -185,7 +222,9 @@ const edits: Record<SupportedSkill, readonly (readonly [string, string])[]> = {
     [
       'After the design doc is approved, the next step is the plan: invoke\n'
         + 'superpowers:writing-plans and no other skill.',
-      'After either design size completes its applicable builder check, self-review,\n'
+      'For both first replies, wait for approval of the reviewed file even if\n'
+        + 'they answer the question or override question review.\n'
+        + 'After either design size completes its applicable builder check, self-review,\n'
         + 'audit, and human document approval, invoke superpowers:writing-plans and no other\n'
         + 'skill. This handoff applies to software and non-software designs alike.',
     ],
