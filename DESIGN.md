@@ -35,9 +35,11 @@ its native diagnostic. The caller check takes precedence so a reviewer cannot
 delegate even to itself.
 
 Only direct, matching, unnamespaced read/search tools and narrowly parsed
-foreground evidence commands proceed to native checks. Explicit checksum
-workdirs expose the directory to native policy because the scanner need not
-recognize the operand. The plugin neither executes commands nor resolves links.
+foreground evidence commands proceed to native checks. Evidence Git commands
+disable replacement objects so pinned-revision reads return original content.
+Explicit checksum workdirs expose the directory to native policy because the
+scanner need not recognize the operand. The plugin neither executes commands
+nor resolves links.
 It relies on actual paths, trusted binaries and plugins, including any later
 hook that can rewrite a call. Full reading and staying within the assignment
 remain reviewer responsibilities.
@@ -199,7 +201,10 @@ builder check remains a separate stage for full designs. Short designs omit it,
 then receive self-review, audit and human approval at their agreed completeness bar.
 Growth to full scope requires the builder check and fresh review/approval of the
 expanded design; prior short-design approval cannot carry over. Both sizes then
-hand off to writing-plans, including non-software work. The builder check's one
+hand off to writing-plans, including non-software work. The upstream plan
+format assumes software deliverables (tech stack, code files, typed
+interfaces, failing tests as code); a non-software handoff needs the human's
+explicit format decision rather than invented software artifacts. The builder check's one
 question round does not limit material decisions from an audit. Quick tasks and
 new standalone one-file tools with obvious defaults can proceed directly. Showing
 the entire change replaces a written design and plan, but still requires approval

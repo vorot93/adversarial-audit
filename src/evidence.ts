@@ -1,4 +1,6 @@
-const git = 'git --no-pager --no-lazy-fetch ';
+// --no-replace-objects: refs/replace would substitute evidence content while
+// IDs and object types still match, silently defeating pinned-revision checks.
+const git = 'git --no-pager --no-lazy-fetch --no-replace-objects ';
 const objectID = /^(?:[a-fA-F0-9]{40}|[a-fA-F0-9]{64})$/;
 
 function segment(value: string) {

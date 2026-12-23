@@ -6,6 +6,10 @@ import type { Plugin, Skill } from '@opencode/plugin';
 import checker from './native/check-plugin.js';
 import { skillInfo } from './support/registry.js';
 
+// A correctly registered shared skill always carries its configuration block
+// and registry marker; the synthetic body models that structure.
+const sharedSkill = '# Adversarial Audit\nbrainstorming: integrated\n## Configuration\n\n{}\n\n<!-- adversarial-audit:opencode -->\n';
+
 const expectations = {
   reviewer: {
     id: 'adversarial-auditor', mode: 'subagent', hidden: false,
@@ -15,7 +19,7 @@ const expectations = {
   bodies: {
     brainstorming: '# Design fixture\n',
     'writing-plans': null,
-    'adversarial-audit': '# Adversarial Audit\nbrainstorming: integrated\n',
+    'adversarial-audit': sharedSkill,
   },
   paths: {
     brainstorming: '/skills/brainstorming/SKILL.md',
@@ -27,7 +31,7 @@ const expectations = {
 
 const sources = () => [
   skillInfo('brainstorming', '# Design fixture\n'),
-  skillInfo('adversarial-audit', '# Adversarial Audit\nbrainstorming: integrated\n'),
+  skillInfo('adversarial-audit', sharedSkill),
 ];
 
 async function check(input: unknown, skills = sources(), replay?: (skills: Skill.Info[]) => void,
@@ -141,6 +145,22 @@ test('native checker rejects an incomplete shared body even with its heading and
   expect(result.error).toBeDefined();
   expect(result.result.error).toContain('adversarial-audit: full native body');
 });
+
+for (const [name, marker] of [
+  ['configuration', 'shared audit skill configuration block'],
+  ['registry marker', 'shared audit skill registry marker'],
+] as const) {
+  test(`native checker rejects a shared skill without its ${name} even when expectations match`, async () => {
+    const body = name === 'configuration'
+      ? '# Adversarial Audit\nbrainstorming: integrated\n'
+      : '# Adversarial Audit\nbrainstorming: integrated\n## Configuration\n\n{}\n';
+    const skills = [skillInfo('brainstorming', '# Design fixture\n'), skillInfo('adversarial-audit', body)];
+    const result = await check({ ...expectations, bodies: { ...expectations.bodies, 'adversarial-audit': body } }, skills);
+    expect(result.error).toBeDefined();
+    expect(result.result.ok).toBe(false);
+    expect(result.result.error).toContain(marker);
+  });
+}
 
 for (const [name, paths] of [
   ['missing paths', undefined],

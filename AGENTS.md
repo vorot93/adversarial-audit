@@ -26,13 +26,20 @@ optional and must resolve to that external directory if used.
   `bun.lock`, `node_modules/`, and tarballs remain untracked.
 - Keep explicit npm `files` lists so each package excludes its sibling and tests.
   Preserve the configuration vectors in `tests/support/config-vectors.ts`,
-  including ECMAScript whitespace, literal punctuation and path escaping.
+  including ECMAScript whitespace, literal punctuation, path escaping and the
+  null-byte rejection case.
   Exercise `string[][]` output for lone strings, flat chains, mixed slots and
   shared backups. Only exact repeats within one slot are duplicate errors;
   assert both indexes in candidate diagnostics.
 - Use strict NodeNext TypeScript and type-only host imports. Bun resolves the
   `.js` imports in source/tests to TypeScript; package checks must also exercise
   that resolution outside the checkout, with only production dependencies.
+- Reviewer evidence Git commands must keep `--no-replace-objects`: replacement
+  refs substitute `cat-file` blob output while IDs and object types still match,
+  silently defeating pinned-revision evidence. The guard prefix in
+  `src/evidence.ts`, the permission resources and system prompt in
+  `src/reviewer.ts`, the README allow-list and the tests share that exact
+  command string; update them together.
 - Keep `@types/json-schema` explicit: the host's transitive `@ai-sdk/provider`
   exposes those types publicly but declares them only as a development dependency.
   Do not weaken library checking or add an ambient-any shim to hide the issue.
@@ -173,7 +180,9 @@ text, or null for absence), `paths` (the same IDs mapped to independently suppli
 exact native skill paths, or null for absence), `statuses` (expected lines in
 the shared skill), and `reviewer` (independent literal `id`, `description`,
 `system`, `mode`, `hidden` and ordered `permissions`). The checker also requires
-no preferred reviewer model. Include the complete shared audit skill in `bodies` and `paths`,
+no preferred reviewer model, and rejects a native shared skill whose body lacks
+the configuration block or registry marker, so an incomplete expectation cannot
+validate a broken registration. Include the complete shared audit skill in `bodies` and `paths`,
 including its expected configuration block; status lines alone cannot verify
 configuration. The checker rejects omitted, null, or blank shared-skill body/path
 expectations. Cover a string-form plugin entry with default options as well as

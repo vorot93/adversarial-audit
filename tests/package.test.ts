@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, expect, test } from 'bun:test';
-import { cp, mkdir, mkdtemp, readFile, readdir, rm } from 'node:fs/promises';
+import { access, cp, mkdir, mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -39,6 +39,16 @@ beforeAll(async () => {
       ? [...common, 'skills', 'README.md', 'DESIGN.md', 'tests/package.test.ts', 'plugins/superpowers-adversarial-audit/package.json']
       : common;
     for (const file of files) await cp(new URL(file, source), join(checkout, file), { recursive: true });
+    // Stage representative content for every excluded path category, so the
+    // archive assertions test the manifest filter against a realistic checkout
+    // instead of a tree that already lacks the excluded files.
+    for (const file of ['tests/fixtures/superpowers-7.1.0/README.md', 'tests/expected/brainstorming.md']) {
+      await cp(new URL(file, root), join(checkout, file), { recursive: true });
+    }
+    await mkdir(join(checkout, 'dist'), { recursive: true });
+    await writeFile(join(checkout, 'dist', 'placeholder.js'), 'generated output\n');
+    await writeFile(join(checkout, '.superpowers'), 'artifact directory link\n');
+    if (index === 1) await cp(new URL('skills', root), join(checkout, 'skills'), { recursive: true });
     await run([process.execPath, 'pm', 'pack', '--ignore-scripts', '--destination', destination], checkout);
     const archive = (await readdir(destination)).find(file => file.endsWith('.tgz'))!;
     await run(['tar', '-xzf', join(destination, archive), '-C', destination], destination);
@@ -120,5 +130,18 @@ test('the packages exclude each other, tests, and runtime host imports', async (
       expect(javascript).not.toContain('@opencode/plugin');
       expect(javascript).not.toMatch(/tests[\\/](?:fixtures|expected)|\.superpowers[\\/]/);
     }
+  }
+});
+
+test('the shipped README resolves every relative link inside the package', async () => {
+  const readme = await readFile(new URL('README.md', packed[0]!), 'utf8');
+  const targets = [...readme.matchAll(/\]\(([^)]+)\)/g)]
+    .map(match => match[1]!.trim().split('#')[0]!)
+    .filter(target => target !== '' && !/^[a-z][a-z0-9+.-]*:\/\//i.test(target));
+  expect(targets.length).toBeGreaterThan(3);
+  for (const target of targets) {
+    let missing = false;
+    await access(new URL(target, packed[0]!)).catch(() => { missing = true; });
+    expect(missing, `README link "${target}" must resolve inside the package or be absolute`).toBe(false);
   }
 });

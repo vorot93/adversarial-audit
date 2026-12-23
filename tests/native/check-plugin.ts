@@ -46,6 +46,11 @@ export default {
       const shared = skills.data.filter(skill => skill.id === 'adversarial-audit');
       assert.equal(shared.length, 1, 'exactly one shared audit skill');
       assert(shared[0]!.content.includes('# Adversarial Audit'), 'shared instructions loaded');
+      // Structural minimums hold even when the external expectation is lazy:
+      // a correctly registered skill always renders its configuration block
+      // and registry marker, so their absence proves a broken registration.
+      assert(shared[0]!.content.includes('## Configuration'), 'shared audit skill configuration block');
+      assert(shared[0]!.content.includes('<!-- adversarial-audit:opencode -->'), 'shared audit skill registry marker');
       assert.equal(commands.data.filter(command => command.name === 'audit').length, 1);
       for (const [id, body] of Object.entries(expected.bodies)) {
         const path = expected.paths[id];

@@ -39,10 +39,10 @@ test('registers a visible full-read reviewer and disposes its guard', async () =
     { action: 'read', resource: '*.env', effect: 'ask' },
     { action: 'read', resource: '*.env.*', effect: 'ask' },
     { action: 'read', resource: '*.env.example', effect: 'allow' },
-    { action: 'shell', resource: 'git --no-pager --no-lazy-fetch rev-parse --verify HEAD', effect: 'ask' },
-    { action: 'shell', resource: 'git --no-pager --no-lazy-fetch rev-parse --show-toplevel', effect: 'ask' },
-    { action: 'shell', resource: 'git --no-pager --no-lazy-fetch cat-file -t *', effect: 'ask' },
-    { action: 'shell', resource: 'git --no-pager --no-lazy-fetch cat-file blob *', effect: 'ask' },
+    { action: 'shell', resource: 'git --no-pager --no-lazy-fetch --no-replace-objects rev-parse --verify HEAD', effect: 'ask' },
+    { action: 'shell', resource: 'git --no-pager --no-lazy-fetch --no-replace-objects rev-parse --show-toplevel', effect: 'ask' },
+    { action: 'shell', resource: 'git --no-pager --no-lazy-fetch --no-replace-objects cat-file -t *', effect: 'ask' },
+    { action: 'shell', resource: 'git --no-pager --no-lazy-fetch --no-replace-objects cat-file blob *', effect: 'ask' },
     { action: 'shell', resource: 'sha256sum -- *', effect: 'ask' },
   ]);
   const second = await setup(host);
@@ -117,7 +117,7 @@ for (const [domain, key] of [['agent', 'list'], ['agent', 'transform'], ['tool',
 
 test('admits only evidence commands', async () => {
   const { host } = await setup();
-  const git = 'git --no-pager --no-lazy-fetch ';
+  const git = 'git --no-pager --no-lazy-fetch --no-replace-objects ';
   const head = git + 'rev-parse --verify HEAD';
   const sum = 'sha256sum -- design.v1.md';
   const workdir = '/home/test/external-folder';

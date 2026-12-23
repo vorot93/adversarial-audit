@@ -46,6 +46,18 @@ export const configVectors: readonly ConfigVector[] = [
     errorKey: 'artifactDirectory',
   },
   {
+    name: 'null byte in directory',
+    options: { artifactDirectory: 'notes\0dir' },
+    valid: false,
+    errorKey: 'artifactDirectory',
+  },
+  {
+    name: 'null byte only directory',
+    options: { artifactDirectory: '\0' },
+    valid: false,
+    errorKey: 'artifactDirectory',
+  },
+  {
     name: 'writer variant',
     options: { reviewers: { 'a/w#high': 'b/r' } },
     valid: false,

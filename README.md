@@ -13,7 +13,10 @@ document review.
 With the add-on, short designs receive self-review, audit, and human approval
 without a builder check; full designs complete Superpowers' builder check first.
 If scope grows from short to full, the expanded design needs its builder check, renewed review and
-approval. Both approved sizes hand off to writing-plans, including non-software work.
+approval. Both approved sizes hand off to writing-plans, including non-software work;
+writing-plans' mandatory plan format (tech stack, code files, typed interfaces,
+failing tests as code) is written for software, so decide explicitly how to
+adapt that format for non-software work at the plan handoff.
 Quick, clear tasks and new standalone one-file tools with obvious defaults can
 proceed directly. A fix shown in full needs your approval of those exact edits
 but no separate design document or plan. Explicit question opt-outs and authorized
@@ -85,23 +88,31 @@ still permits exact-ID calls. A preferred model override yields to the explicit
 audit model. The ID is reserved: the plugin leaves earlier definitions intact
 but guards the ID even on collision. If you see `Audit reviewer profile conflict:
 adversarial-auditor`, rename a competing agent or remove overrides of the
-description, system prompt or mode. Missing host APIs fail plugin setup.
+description, system prompt or mode. The marker compares only those three
+fields: permissions, model routing, request headers or body, and steps are not
+compared, so a same-looking profile with broader permissions or a rewritten
+outbound request passes the guard. Treat the reviewer's agent configuration
+like any other agent's. Missing host APIs fail plugin setup.
 
 The reviewer can read and search files (including external paths by default),
 fetch pages and search the web. Use the actual absolute path for linked files
 and directories: directory checks are lexical. Restrict `external_directory`
 on the reviewer as needed. Native reads ask about `*.env` and `*.env.*` except
 `*.env.example`; search and shell have their own permissions and do not enforce
-those read prompts. Keep secrets out of scope.
+those read prompts. Keep secrets out of scope. Read-only is not confidential:
+`webfetch` and `websearch` are outbound channels, so file contents, search
+results and glob output can leave through URLs and queries even when `*.env`
+reads ask first. For confidential targets, also deny `webfetch` and
+`websearch` on the reviewer.
 
 Shell asks for approval by default. For unattended evidence checks, allow only
 the required `shell` resources on this agent:
 
 ```text
-git --no-pager --no-lazy-fetch rev-parse --verify HEAD
-git --no-pager --no-lazy-fetch rev-parse --show-toplevel
-git --no-pager --no-lazy-fetch cat-file -t *
-git --no-pager --no-lazy-fetch cat-file blob *
+git --no-pager --no-lazy-fetch --no-replace-objects rev-parse --verify HEAD
+git --no-pager --no-lazy-fetch --no-replace-objects rev-parse --show-toplevel
+git --no-pager --no-lazy-fetch --no-replace-objects cat-file -t *
+git --no-pager --no-lazy-fetch --no-replace-objects cat-file blob *
 sha256sum -- *
 ```
 
@@ -111,6 +122,21 @@ containing directory. Unsupported paths, refusals and unavailable approvals
 can leave evidence gaps. The guard blocks writes, delegation, indirect tools
 and other commands even with broader grants. It trusts OpenCode, installed
 plugins, the operator and executable environment; it provides no OS sandbox.
+It checks the shell tool's input at dispatch; OpenCode runs the command after
+its own `shell.create` hooks, so a later plugin can still rewrite an approved
+command before execution.
+
+Approval breadth: "Allow always" persists a command prefix, not the shown
+command. The evidence Git commands save as `git --no-pager *` — git is a
+two-word prefix program — and checksums save as `sha256sum *`, at project
+scope. Every other agent in that project whose shell rules ask, including the
+writer, then runs those prefixes without another prompt; the reviewer's own
+deny rules still apply to it. Prefer the exact allow strings above for
+unattended checks: explicit allow rules create no saved rule.
+
+The Git commands disable replacement objects (`--no-replace-objects`), so
+pinned-revision reads return original content even when `refs/replace/*`
+exists in the clone.
 
 For a local checkout, run `bun install --production` at the repository root.
 Configure its absolute directory for the base and its
@@ -296,7 +322,7 @@ as `[["second/primary#high", "backup/model"]]`.
 | --- | --- | --- |
 | `reviewers` | `{}` | Chains keyed by `provider/model` without a variant. Each value is a reviewer string or a nonempty array of slots. Each slot is a string or a nonempty array of candidate strings in priority order. Exact duplicates (including variant) are rejected only within a slot. Repeated slots are allowed. |
 | `maxRounds` | `5` | Integer from 1 to 9007199254740991 (JavaScript's maximum safe integer) per attempt per target counting the initial auditor call and every explicit follow-up, including clarifications. Native retries and reading existing replies do not add rounds. |
-| `artifactDirectory` | Project convention | Nonempty path for audit artifacts. Relative paths resolve from the writer's project root; reports go in `audits/` beneath it. When omitted, the writer uses the project's `.superpowers` link or stated convention, asking when unclear. |
+| `artifactDirectory` | Project convention | Nonempty path for audit artifacts. Relative paths resolve from the writer's project root; reports go in `audits/` beneath it. When omitted, the writer uses the project's `.superpowers` link or stated convention, asking when unclear. Null bytes are rejected before dispatch rather than failing at report-save time. |
 
 Invalid or unknown options produce a visible correction request before dispatch
 rather than silently activating defaults.
@@ -381,11 +407,13 @@ To distribute one after these checks, run
 A consumer can install it with `bun add /absolute/path/to/the.tgz` and configure
 the installed package directory.
 
-See [AGENTS.md](AGENTS.md) for maintenance and verification conventions and
-[DESIGN.md](DESIGN.md) for architectural decisions.
+See [AGENTS.md](https://github.com/vorot93/adversarial-audit/blob/main/AGENTS.md) for
+maintenance and verification conventions and [DESIGN.md](DESIGN.md) for
+architectural decisions.
 
 ## Licensing
 
 This project is licensed under [Apache-2.0](LICENSE). Superpowers instruction
 excerpts and fixtures are derived from Jesse Vincent's MIT-licensed Superpowers.
-See [NOTICE](NOTICE) and the [fixture attribution](tests/fixtures/superpowers-7.1.0/README.md).
+See [NOTICE](NOTICE) and the
+[fixture attribution](https://github.com/vorot93/adversarial-audit/blob/main/tests/fixtures/superpowers-7.1.0/README.md).

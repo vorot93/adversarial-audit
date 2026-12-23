@@ -38,8 +38,12 @@ authorized reference), a short target-only `description` and the filled
 assignment as `prompt`. Omit `sessionID` on each attempt's first call.
 For follow-ups supply the same agent, explicit model and returned `sessionID`.
 Supply actual absolute paths for linked artifacts and the intended repository
-root and full commit ID for revision claims. The reviewer can read and search
-directly. Its Git and checksum commands can wait for native approval.
+root and full commit ID for revision claims. For a repository target, also
+supply that revision's complete path inventory from
+`git ls-tree -r --name-only <full commit>` in your own session: the reviewer's
+evidence commands cannot enumerate a tree, so its coverage boundaries come
+from you. The reviewer can read and search directly. Its Git and checksum
+commands can wait for native approval.
 
 Dispatch returns immediately with a `sessionID`. Record it with the pending
 round. Wait for a native `background-result` completion notice for that session.

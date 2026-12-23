@@ -28,7 +28,12 @@ const chain = z.preprocess(wrapString, z.array(slot).min(1));
 const schema = z.object({
   reviewers: z.record(author, chain).default({}),
   maxRounds: z.number().int().positive().default(5),
-  artifactDirectory: z.string().trim().min(1).optional(),
+  // Null bytes pass trim/min but no filesystem API can open the path; reject
+  // them here so an unusable artifact directory surfaces as a correction
+  // request before dispatch instead of a report-save failure.
+  artifactDirectory: z.string().trim().min(1)
+    .refine(value => !value.includes('\0'), { message: 'artifactDirectory cannot contain null bytes' })
+    .optional(),
 }).strict();
 
 export function parseOptions(input: unknown): OptionsResult {
