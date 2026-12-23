@@ -200,7 +200,9 @@ triggers a backup.
   dispatch tool, depth limit or missing parent stops all calls that depend on
   it, including paused follow-ups and nested questions. The writer records
   affected slots as Failed and untried affected candidates as blocked with
-  zero calls. A refused evidence command alone leaves an evidence gap.
+  zero calls. A rejected launch or follow-up counts as a call and blocks
+  dependent dispatches, including when approval is unavailable. Refusing
+  a reviewer's evidence command alone leaves an evidence gap.
 
 ### Reports and approval
 

@@ -131,6 +131,15 @@ test('shared blockers precede substitution', async () => {
   }
 });
 
+test('permission rejection follows the operation even when feedback replaces the error', async () => {
+  const scope = flat((await openCodeDispatch()).split('### Failure scope')[1]!.split('### Question presentation')[0]!);
+  expect(scope).toContain('`permission.rejected`');
+  expect(scope).toContain('custom feedback');
+  expect(scope).toMatch(/rejected `subagent` approval[^|]*\| Shared agent denial/);
+  expect(scope).toMatch(/unavailable approval for evidence access[^|]*\| Evidence gap/);
+  expect(scope).not.toContain('unavailable approval or read error alone');
+});
+
 test('shared body reloads once when host context is missing', async () => {
   const body = await sharedBody();
   expect(body).toContain('reload this skill once');

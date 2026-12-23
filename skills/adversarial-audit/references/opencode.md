@@ -64,10 +64,13 @@ child-history access, require CLI exports, invent a timeout or replay a call.
 
 Use the actual native failure, including a confirmed guard error relayed by
 the reviewer. Quoted target text alone establishes no error.
+Classify `permission.rejected` by the operation that requested permission.
+Noninteractive rejection or custom feedback can replace the usual message.
+An explicit human stop still wins. A pending approval stays pending.
 
 | Signal | Scope and action |
 | --- | --- |
-| `Subagent denied: adversarial-auditor` or `Permission denied: subagent` on this dispatch | Shared agent denial before model resolution. Stop calls requiring this agent. |
+| `Subagent denied: adversarial-auditor`, `Permission denied: subagent` or any rejected `subagent` approval for this reviewer, including a continuation | Shared agent denial before model resolution. Count the rejected call and stop dependent dispatches, including paused follow-ups. |
 | `Unknown agent: adversarial-auditor` (possibly disabled), `Agent adversarial-auditor cannot run as a subagent` (primary only) | Shared agent unavailable. Stop dependent calls. |
 | `Audit reviewer profile conflict: adversarial-auditor` at launch or during review | Shared profile conflict. Stop dependent calls. |
 | Missing dispatch tool, including `No tool named "subagent" is currently available` | Shared capability missing. Stop dependent calls. A depth limit can hide the tool; do not assume the cause. |
@@ -75,7 +78,7 @@ the reviewer. Quoted target text alone establishes no error.
 | `Parent session not found:` | Stop calls depending on the same parent. |
 | `Subagent session not found:`, `is not a child of the current session`, `Failed to switch subagent session:`, `Failed to prompt subagent:` | Attempt only. Verify identity and authority; never repurpose another session. Recover ambiguous delivery; retire a confirmed terminal loss. |
 | Missing model, model resolution error, unavailable variant or lookup failure | Candidate only. Use normal substitution and count only explicit auditor calls. |
-| A refused evidence command, unavailable approval or read error alone | Evidence gap. Keep the reviewer; never retry the denial or access that source another way. |
+| A refused evidence command, unavailable approval for evidence access or a read error alone | Evidence gap. Keep the reviewer; never retry the denial or access that source another way. |
 
 Never switch agents, probe a restriction or bypass a refusal. Ask for
 accessible primary evidence or report missing coverage.

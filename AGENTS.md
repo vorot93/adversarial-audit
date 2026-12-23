@@ -204,6 +204,8 @@ The launch acknowledgement quotes `background-result`; require the actual
 terminal message with the matching session and pending round before continuing.
 Check both the permission request resource and the reply without `--auto`.
 The visible error may be `Permission denied: subagent` even when the tool
-source wraps it as `Subagent denied`. Depth limits may hide the tool entirely.
+source wraps it as `Subagent denied`. Exercise noninteractive rejection of
+both `subagent` and `shell`: the same feedback can replace the message in
+both cases. Match the approval to its operation. Depth limits may hide the tool entirely.
 For long reads compare returned ranges and content with the source; a read
 past EOF can return the last page again.
