@@ -12,6 +12,14 @@ const dispatchURL = new URL('../skills/adversarial-audit/references/opencode.md'
 export default {
   id: 'adversarial-audit',
   async setup(ctx) {
+    // Preflight every required capability so a missing host API fails before
+    // any registration: a mid-setup failure would otherwise leave a partial,
+    // callable reviewer and guard behind.
+    if (typeof ctx.skill?.transform !== 'function' || typeof ctx.command?.transform !== 'function'
+      || typeof ctx.agent?.transform !== 'function' || typeof ctx.agent?.list !== 'function'
+      || typeof ctx.tool?.hook !== 'function') {
+      throw new Error('Adversarial Audit requires skill.transform, command.transform, agent.transform, agent.list and tool.hook');
+    }
     const options = parseOptions(ctx.options);
     const { name, description, body } = parseSkillFile(readFileSync(skillURL, 'utf8'));
     if (name !== AUDIT_SKILL_ID) throw new Error(`Shared skill name must be ${AUDIT_SKILL_ID}, found ${name}`);

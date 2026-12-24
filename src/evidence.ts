@@ -28,6 +28,8 @@ export function isEvidenceInput(input: unknown): boolean {
   if (!('workdir' in input)) return gitCommand(input.command);
   const { command, workdir } = input;
   if (typeof workdir !== 'string' || !workdir.startsWith('/') || !command.startsWith('sha256sum -- ')) return false;
+  // Device, proc and sysfs paths can block forever or read unintended streams.
+  if (/^\/(?:dev|proc|sys)(?:\/|$)/.test(workdir)) return false;
   const file = command.slice('sha256sum -- '.length);
   // A lone hyphen selects stdin even after the end-of-options marker.
   return file !== '-' && segment(file) && (workdir === '/' || workdir.slice(1).split('/').every(segment));

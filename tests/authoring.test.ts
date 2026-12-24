@@ -24,6 +24,8 @@ const sharedStages: Record<SupportedSkill, readonly string[]> = {
     'adversarial-audit',
     'fresh audit',
     'execution method',
+    'Non-Software Plans',
+    'stop before drafting and ask your human partner',
     'Plan: `<plan path>`. Audit: <each slot’s outcome; each attempt’s model, outcome and reviewed version>; report: `<report path>`. Please review both.',
     'Which execution approach would you prefer?',
     'Does the plan capture what you want?',

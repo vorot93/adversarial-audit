@@ -404,7 +404,10 @@ For both first replies, wait for approval of the reviewed file even if
 they answer the question or override question review.
 After either design size completes its applicable builder check, self-review,
 audit, and human document approval, invoke superpowers:writing-plans and no other
-skill. This handoff applies to software and non-software designs alike.
+skill. This handoff applies to software and non-software designs alike; for a
+non-software design, writing-plans stops for your human partner's plan-format
+decision before drafting, so never invent software deliverables to fit its
+template.
 </HARD-GATE>
 
 ## Red Flags

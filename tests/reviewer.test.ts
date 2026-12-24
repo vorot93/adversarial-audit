@@ -1,6 +1,8 @@
 import { expect, test } from 'bun:test';
+import { readFile } from 'node:fs/promises';
 import type { ToolHooks } from '@opencode/plugin/promise/tool';
 import plugin from '../src/index.js';
+import { evidence } from '../src/reviewer.js';
 import { pluginContext, registry } from './support/registry.js';
 import { promptRecorder } from './support/session.js';
 
@@ -103,7 +105,8 @@ test('preserves earlier collisions and leaves missing and primary launch errors 
   await expect(host.before(event('read'))).rejects.toThrow(conflict);
 });
 
-for (const [domain, key] of [['agent', 'list'], ['agent', 'transform'], ['tool', 'hook']] as const) {
+for (const [domain, key] of [['agent', 'list'], ['agent', 'transform'], ['tool', 'hook'],
+  ['skill', 'transform'], ['command', 'transform']] as const) {
   test(`fails visibly before registration without ${domain}.${key}`, async () => {
     const host = registry([]);
     const { ctx } = pluginContext(host, promptRecorder().session);
@@ -112,8 +115,17 @@ for (const [domain, key] of [['agent', 'list'], ['agent', 'transform'], ['tool',
     expect(host.hooks.size).toBe(0);
     expect(host.agents.has(id)).toBeFalse();
     expect(host.commands.size).toBe(0);
+    expect(host.skills.get('adversarial-audit')).toBeUndefined();
   });
 }
+
+test('the README allow-list matches the guard\'s evidence commands', async () => {
+  const readme = await readFile(new URL('../README.md', import.meta.url), 'utf8');
+  const block = readme.split('For unattended evidence checks')[1]!.split('```')[1]!;
+  const lines = block.trim().split('\n');
+  expect(lines[0]).toBe('text');
+  expect(lines.slice(1)).toEqual(evidence);
+});
 
 test('admits only evidence commands', async () => {
   const { host } = await setup();
@@ -133,7 +145,8 @@ test('admits only evidence commands', async () => {
     }
   }
   for (const input of [null, [], {}, { command: 3 }, { command: sum }, { command: head, workdir },
-    ...['', '.', 'a/b', '/a/../b', '/a/.', '/a\n', '/a b'].map(workdir => ({ command: sum, workdir })),
+    ...['', '.', 'a/b', '/a/../b', '/a/.', '/a\n', '/a b', '/dev', '/dev/zero', '/proc', '/proc/self/fd', '/sys']
+      .map(workdir => ({ command: sum, workdir })),
     ...['../a', 'a:2', '/a', 'a//b', './a', 'a/..', 'a/', '"a"', '€', ''].map(path => ({ command: git + `cat-file blob HEAD:${path}` })),
     ...['cat-file -t HEAD', 'cat-file -t 1234', 'cat-file blob abc:f', 'cat-file blob main:f', 'status']
       .map(command => ({ command: git + command })),

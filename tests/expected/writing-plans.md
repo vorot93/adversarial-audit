@@ -16,6 +16,10 @@ Write implementation plans for an engineer who has not seen this codebase or thi
 
 If the spec covers multiple independent subsystems, it should have been broken into sub-project specs during brainstorming. If it wasn't, suggest breaking this into separate plans — one per subsystem. Each plan should produce working, testable software on its own.
 
+## Non-Software Plans
+
+The required plan format below assumes software deliverables: a Tech Stack, code files, typed interfaces and failing tests as code. If the design is not software — a talk, a business, a renovation — stop before drafting and ask your human partner how to structure the plan instead: which sections of the required format apply, and what a task and its verification look like for this work. Use their answer in place of the software template, keep the header's Goal, Architecture and Spec fields, and run self-review, the Adversarial Review stage and the Execution Handoff unchanged on the adapted format.
+
 ## File Structure
 
 Before defining tasks, map out which files will be created or modified and what each one is responsible for. This is where decomposition decisions get locked in.

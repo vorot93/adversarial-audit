@@ -203,8 +203,9 @@ Growth to full scope requires the builder check and fresh review/approval of the
 expanded design; prior short-design approval cannot carry over. Both sizes then
 hand off to writing-plans, including non-software work. The upstream plan
 format assumes software deliverables (tech stack, code files, typed
-interfaces, failing tests as code); a non-software handoff needs the human's
-explicit format decision rather than invented software artifacts. The builder check's one
+interfaces, failing tests as code); the adapted writing-plans stops for the
+human's explicit plan-format decision before drafting non-software work, so a
+writer never invents software artifacts to fit the template. The builder check's one
 question round does not limit material decisions from an audit. Quick tasks and
 new standalone one-file tools with obvious defaults can proceed directly. Showing
 the entire change replaces a written design and plan, but still requires approval
@@ -232,9 +233,12 @@ Whole-body input and output hashes are deliberate compatibility boundaries.
 Matching isolated headings or fragments could silently drop upstream requirements.
 Only CRLF normalization is allowed when matching; unknown definitions retain
 their original bytes beneath an unavailable notice. Missing skills are not created.
-Independently authored golden bodies catch errors in both edit selection and the
-resulting workflow. Full upstream bodies stay in attributed test fixtures; runtime
-code carries only hashes and edit excerpts.
+Independently authored golden bodies catch textual drift in both edit selection
+and the resulting workflow. That independence is procedural rather than
+enforced: the goldens, hashes and edits travel together, so requirement
+coverage also needs tests derived from README and DESIGN, and golden diffs must
+be reviewed as instructions. Full upstream bodies stay in attributed test
+fixtures; runtime code carries only hashes and edit excerpts.
 
 Each registry replay computes status from its current sources. An optional
 adaptation failure is isolated to that skill, while shared-asset and core

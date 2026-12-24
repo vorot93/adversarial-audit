@@ -5,7 +5,7 @@ const id = 'adversarial-auditor';
 const conflict = `Audit reviewer profile conflict: ${id}`;
 const description = 'Read-only adversarial review of a complete target and its supporting evidence.';
 const reads = ['read', 'glob', 'grep', 'webfetch', 'websearch'];
-const evidence = [
+export const evidence = [
   'git --no-pager --no-lazy-fetch --no-replace-objects rev-parse --verify HEAD',
   'git --no-pager --no-lazy-fetch --no-replace-objects rev-parse --show-toplevel',
   'git --no-pager --no-lazy-fetch --no-replace-objects cat-file -t *',

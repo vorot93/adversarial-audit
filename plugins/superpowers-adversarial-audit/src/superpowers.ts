@@ -12,11 +12,11 @@ export interface SkillAdaptation {
 export const supportedHashes: Record<SupportedSkill, { baseline: string; transformed: string }> = {
   brainstorming: {
     baseline: '1ac507da18e21e32f77f54956ff67c698efa9a309b3475d2b9635d4ea3084758',
-    transformed: '3f89e6a1cf4efa2fe436fe3a1d693fa23477b673b44b64427981ba65af4a5149',
+    transformed: 'c67477634f804a4749154ec7408998dcca187485c7074d374b9312eab3f15b61',
   },
   'writing-plans': {
     baseline: '288d019457dac86663279fc2f6f7b1213b639b23d7476ef30184b1fe0f89b0b4',
-    transformed: '53f18fb2d21fe575e8c56182010096e02d05b4653afec63e86fd80792f7be374',
+    transformed: 'b026906a79393ece93a9055e12e5c57b6f4b00f2008773d995b6e69b87a42ef3',
   },
 };
 
@@ -226,10 +226,19 @@ const edits: Record<SupportedSkill, readonly (readonly [string, string])[]> = {
         + 'they answer the question or override question review.\n'
         + 'After either design size completes its applicable builder check, self-review,\n'
         + 'audit, and human document approval, invoke superpowers:writing-plans and no other\n'
-        + 'skill. This handoff applies to software and non-software designs alike.',
+        + 'skill. This handoff applies to software and non-software designs alike; for a\n'
+        + "non-software design, writing-plans stops for your human partner's plan-format\n"
+        + 'decision before drafting, so never invent software deliverables to fit its\n'
+        + 'template.',
     ],
   ],
   'writing-plans': [
+    [
+      'If the spec covers multiple independent subsystems, it should have been broken into sub-project specs during brainstorming. If it wasn\'t, suggest breaking this into separate plans \u2014 one per subsystem. Each plan should produce working, testable software on its own.',
+      'If the spec covers multiple independent subsystems, it should have been broken into sub-project specs during brainstorming. If it wasn\'t, suggest breaking this into separate plans \u2014 one per subsystem. Each plan should produce working, testable software on its own.\n\n'
+        + '## Non-Software Plans\n\n'
+        + 'The required plan format below assumes software deliverables: a Tech Stack, code files, typed interfaces and failing tests as code. If the design is not software \u2014 a talk, a business, a renovation \u2014 stop before drafting and ask your human partner how to structure the plan instead: which sections of the required format apply, and what a task and its verification look like for this work. Use their answer in place of the software template, keep the header\'s Goal, Architecture and Spec fields, and run self-review, the Adversarial Review stage and the Execution Handoff unchanged on the adapted format.',
+    ],
     [
       'If you find issues, fix them inline. No need to re-review — just fix and move on. If you find a spec requirement with no task, add the task.',
       'If you find issues, fix them inline. If you find a spec requirement with no task, add the task. Then complete the Adversarial Review stage below.',

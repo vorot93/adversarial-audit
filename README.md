@@ -13,10 +13,10 @@ document review.
 With the add-on, short designs receive self-review, audit, and human approval
 without a builder check; full designs complete Superpowers' builder check first.
 If scope grows from short to full, the expanded design needs its builder check, renewed review and
-approval. Both approved sizes hand off to writing-plans, including non-software work;
-writing-plans' mandatory plan format (tech stack, code files, typed interfaces,
-failing tests as code) is written for software, so decide explicitly how to
-adapt that format for non-software work at the plan handoff.
+approval. Both approved sizes hand off to writing-plans, including non-software work.
+Its mandatory plan format (tech stack, code files, typed interfaces, failing
+tests as code) is written for software, so the adapted skill stops for your
+explicit plan-format decision before drafting a non-software plan.
 Quick, clear tasks and new standalone one-file tools with obvious defaults can
 proceed directly. A fix shown in full needs your approval of those exact edits
 but no separate design document or plan. Explicit question opt-outs and authorized
@@ -125,7 +125,11 @@ sha256sum -- *
 
 The guard limits `*` to one full object ID, `REV:PATH` or checksum basename,
 respectively. Git runs in the session directory. Checksums require the absolute
-containing directory. Unsupported paths, refusals and unavailable approvals
+containing directory, and workdirs under `/dev`, `/proc` and `/sys` are
+rejected: those paths can block forever or read unintended streams, and
+evidence commands have no timeout. A special file in an ordinary directory can
+still stall an evidence command — interrupt it. Unsupported paths, refusals
+and unavailable approvals
 can leave evidence gaps. The guard blocks writes, delegation, indirect tools
 and other commands even with broader grants. It trusts OpenCode, installed
 plugins, the operator and executable environment; it provides no OS sandbox.
@@ -147,7 +151,12 @@ exists in the clone.
 
 For a local checkout, run `bun install --production` at the repository root.
 Configure its absolute directory for the base and its
-`plugins/superpowers-adversarial-audit` directory for the add-on.
+`plugins/superpowers-adversarial-audit` directory for the add-on. A plugin
+resolved from your global configuration wins over a project-local package of
+the same plugin, so the active reviewer guard and its evidence commands come
+from the installed copy, not your checkout. Run the native checker — its
+reviewer expectation carries the exact command strings — or reinstall the
+target before relying on the documented evidence contract.
 
 If a previously failed installation cannot be updated, rerun
 `opencode plugin add <same-target>` with the exact package string from your config.
@@ -370,7 +379,10 @@ by the host, project instructions or other plugins such as Ponytail. This plugin
 does not filter that context. Auditor searches have surfaced earlier report or
 transcript excerpts despite scope instructions.
 
-**Verification limits (OpenCode 2.6.7):** Production tarballs passed native
+**Verification limits (OpenCode 2.6.7):** the native and live checks below
+are historical runs; their scripts, expectation files and logs are not part of
+this repository, and the committed tests establish rendering, registration and
+complete text contracts only. Production tarballs passed native
 registry checks alone and with the add-on, each with default and configured
 options. The checker verified the reviewer profile, complete skill bodies,
 paths and `/audit` across three reloads without calling a model.

@@ -148,7 +148,8 @@ test('short designs skip only the builder, and both sizes reach reviewed human h
     expect(flat).toContain('builder check, self-review, and a fresh audit, then obtain human approval of the full current design');
     expect(flat).not.toContain('goes straight to your human partner, without the builder check');
     expect(flat).not.toContain('For software, invoke superpowers:writing-plans');
-    expect(flat).toContain('This handoff applies to software and non-software designs alike.');
+    expect(flat).toContain('This handoff applies to software and non-software designs alike; for a non-software design');
+    expect(flat).toContain('writing-plans stops for your human partner\'s plan-format decision before drafting');
   }
 });
 
@@ -167,6 +168,19 @@ test('plan self-review fixes missing tasks before audit dispatch', () => {
   const content = adaptSkill('writing-plans', fixture('writing-plans')).content;
   expect(content).toContain('If you find issues, fix them inline. If you find a spec requirement with no task, add the task. Then complete the Adversarial Review stage below.');
   expect(content).toContain('relevant decisions, and known drafting models.');
+});
+
+test('writing-plans gates non-software work on a human plan-format decision before drafting', () => {
+  for (const content of [expected('writing-plans'), adaptSkill('writing-plans', fixture('writing-plans')).content]) {
+    const flat = content.replace(/\s+/g, ' ');
+    const gate = content.indexOf('## Non-Software Plans');
+    expect(gate).toBeGreaterThan(0);
+    expect(gate).toBeLessThan(content.indexOf('## Plan Document Header'));
+    expect(flat).toContain('The required plan format below assumes software deliverables: a Tech Stack, code files, typed interfaces and failing tests as code.');
+    expect(flat).toContain('stop before drafting and ask your human partner how to structure the plan instead');
+    expect(flat).toContain('Use their answer in place of the software template');
+    expect(flat).toContain('run self-review, the Adversarial Review stage and the Execution Handoff unchanged on the adapted format');
+  }
 });
 
 test('renewed plan audit is triggered by human changes after handoff, not auditor feedback', () => {
