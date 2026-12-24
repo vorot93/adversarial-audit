@@ -23,9 +23,11 @@ function gitCommand(command: string) {
 function envProtected(path: string) {
   const basename = path.split('/').pop() ?? '';
   // Mirror the read tool's *.env / *.env.* ask rules (only *.env.example is
-  // open). Case-insensitive to fail safe on case-sensitive filesystems, where
-  // the host's read matching is stricter on some platforms only.
-  return /\.env(\..+)?$/i.test(basename) && !/\.env\.example$/i.test(basename);
+  // open, and the host's `*` may match empty, so *.env. asks too). The
+  // protected side matches case-insensitively to fail safe; the exception
+  // stays case-sensitive so no mixed-case spelling is broader than the read
+  // allow rule.
+  return /\.env(\..*)?$/i.test(basename) && !/\.env\.example$/.test(basename);
 }
 
 // Check the original tool input before the host can discard unknown fields.

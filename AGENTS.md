@@ -190,9 +190,11 @@ including its expected configuration block; status lines alone cannot verify
 configuration. The checker rejects omitted, null, or blank shared-skill body/path
 expectations. Cover a string-form plugin entry with default options as well as
 configured slots with literal expected nested arrays, both alone and integrated.
-An integrated-run expectation must list both adapted skill IDs in `bodies` and
-`paths`, or `null` for verified absence: the checker validates only the IDs you
-list, and the shared skill's status lines do not prove their registration.
+Every native-check expectation must list both adapted skill IDs in `bodies`
+and `paths`, or `null` for verified absence: the checker requires them
+unconditionally, so a base-only run verifies that neither adapted skill is
+registered, and it validates only the IDs you list — the shared skill's
+status lines do not prove their registration.
 Pin upstream paths, not just relative helper availability:
 the builder prompt resolves relative to the preserved brainstorming skill path.
 Remove any old result before launching so a skipped checker cannot pass on stale

@@ -237,6 +237,12 @@ for (const failurePoint of ['shared skill', 'command'] as const) {
     expect(host.skills.get(auditID)).toBeUndefined();
     expect(host.agents.has('adversarial-auditor')).toBeFalse();
     expect(host.hooks.size).toBe(0);
+    // No stale callback may survive the failure: a rebuild replays cleanly
+    // and leaves the pristine source inventory.
+    expect(() => host.rebuild()).not.toThrow();
+    expect(host.skills.list()).toEqual(sourceSkills());
+    expect([...host.agents.keys()]).toEqual(['build']);
+    expect(host.commands.size).toBe(0);
     expect(prompt).not.toHaveBeenCalled();
   });
 }

@@ -49,7 +49,16 @@ function transforms<Editor>(rebuild: (callbacks: readonly ((editor: Editor) => v
   const replay = () => rebuild([...callbacks]);
   const transform: Transform<Editor> = async callback => {
     callbacks.add(callback);
-    replay();
+    try {
+      replay();
+    } catch (error) {
+      // A throwing callback rolls its registration back before the failure
+      // surfaces, modeling the host closing the activation scope: no live
+      // callback survives a failed setup to run on the next rebuild.
+      callbacks.delete(callback);
+      replay();
+      throw error;
+    }
     return { dispose: async () => { callbacks.delete(callback); replay(); } };
   };
   return { transform, replay };

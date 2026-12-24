@@ -153,7 +153,7 @@ test('admits only evidence commands', async () => {
     ...['', '.', 'a/b', '/a/../b', '/a/.', '/a\n', '/a b', '/dev', '/dev/zero', '/proc', '/proc/self/fd', '/sys']
       .map(workdir => ({ command: sum, workdir })),
     ...['../a', 'a:2', '/a', 'a//b', './a', 'a/..', 'a/', '"a"', '€', '', '.env', '.env.local', 'config/.env', 'config/.env.production',
-      'secrets.env', 'config/database.env', 'prod.env.local', 'a.ENV', 'x.EnV.backup']
+      'secrets.env', 'config/database.env', 'prod.env.local', 'a.ENV', 'x.EnV.backup', 'prod.env.', 'a.env.EXAMPLE', 'x.ENV.example']
       .map(path => ({ command: git + `cat-file blob HEAD:${path}` })),
     ...['cat-file -t HEAD', 'cat-file -t 1234', 'cat-file blob abc:f', 'cat-file blob main:f', 'status']
       .map(command => ({ command: git + command })),
