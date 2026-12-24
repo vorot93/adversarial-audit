@@ -43,13 +43,21 @@ export default {
         'shared audit skill path expectations are required');
       const skills = await ctx.skill.list();
       const commands = await ctx.command.list();
+      // The add-on's registration is part of what an integrated run verifies:
+      // expectations must speak to both adapted skills, null for verified
+      // absence, or the checker cannot catch a missing add-on.
+      for (const id of ['brainstorming', 'writing-plans'] as const) {
+        assert(expected.bodies[id] !== undefined, `${id}: adapted skill expectations are required (null for verified absence)`);
+      }
       const shared = skills.data.filter(skill => skill.id === 'adversarial-audit');
       assert.equal(shared.length, 1, 'exactly one shared audit skill');
       assert(shared[0]!.content.includes('# Adversarial Audit'), 'shared instructions loaded');
       // Structural minimums hold even when the external expectation is lazy:
       // a correctly registered skill always renders its configuration block
       // and registry marker, so their absence proves a broken registration.
-      assert(shared[0]!.content.includes('## Configuration'), 'shared audit skill configuration block');
+      // The newline rejects the configuration-error render, which cannot be
+      // the verified end state of a working plugin.
+      assert(shared[0]!.content.includes('## Configuration\n'), 'shared audit skill configuration block');
       assert(shared[0]!.content.includes('<!-- adversarial-audit:opencode -->'), 'shared audit skill registry marker');
       assert.equal(commands.data.filter(command => command.name === 'audit').length, 1);
       for (const [id, body] of Object.entries(expected.bodies)) {

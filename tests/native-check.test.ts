@@ -162,6 +162,24 @@ for (const [name, marker] of [
   });
 }
 
+test('native checker rejects a configuration-error render and omitted adapted-skill expectations', async () => {
+  const errorBody = '# Adversarial Audit\nbrainstorming: integrated\n## Configuration error\n\nRequest correction from the human.\n\n<!-- adversarial-audit:opencode -->\n';
+  const rendered = [skillInfo('brainstorming', '# Design fixture\n'), skillInfo('adversarial-audit', errorBody)];
+  const errorResult = await check({ ...expectations, bodies: { ...expectations.bodies, 'adversarial-audit': errorBody } }, rendered);
+  expect(errorResult.error).toBeDefined();
+  expect(errorResult.result.ok).toBe(false);
+  expect(errorResult.result.error).toContain('configuration block');
+
+  const bodies: Record<string, string | null> = { ...expectations.bodies };
+  delete bodies['writing-plans'];
+  const paths: Record<string, string | null> = { ...expectations.paths };
+  delete paths['writing-plans'];
+  const omitted = await check({ ...expectations, bodies, paths });
+  expect(omitted.error).toBeDefined();
+  expect(omitted.result.ok).toBe(false);
+  expect(omitted.result.error).toContain('writing-plans: adapted skill expectations are required');
+});
+
 for (const [name, paths] of [
   ['missing paths', undefined],
   ['missing ID', { 'writing-plans': null }],

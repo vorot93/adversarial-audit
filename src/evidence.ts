@@ -14,8 +14,15 @@ function gitCommand(command: string) {
   if (args.startsWith('cat-file -t ')) return objectID.test(args.slice('cat-file -t '.length));
   if (!args.startsWith('cat-file blob ')) return false;
   const [revision, path, extra] = args.slice('cat-file blob '.length).split(':');
+  // Committed .env files mirror the read tool's ask rules: only the example
+  // form is open evidence.
   return extra === undefined && (revision === 'HEAD' || objectID.test(revision))
-    && path !== undefined && path.split('/').every(segment);
+    && path !== undefined && path.split('/').every(segment) && !envProtected(path);
+}
+
+function envProtected(path: string) {
+  const basename = path.split('/').pop() ?? '';
+  return basename === '.env' || (basename.startsWith('.env.') && basename !== '.env.example');
 }
 
 // Check the original tool input before the host can discard unknown fields.

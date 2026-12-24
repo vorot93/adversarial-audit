@@ -387,8 +387,10 @@ Auditor searches have surfaced earlier report or
 transcript excerpts despite scope instructions.
 
 **Verification limits (OpenCode 2.6.7):** the native and live checks below
-are historical runs; their scripts, expectation files and logs are not part of
-this repository, and the committed tests establish rendering, registration and
+are historical runs: their run-specific harnesses, expectation files and logs
+are not part of this repository — the generic checker in `tests/native/` is
+reusable tooling, not a record of those runs — and the committed tests
+establish rendering, registration and
 complete text contracts only. Production tarballs passed native
 registry checks alone and with the add-on, each with default and configured
 options. The checker verified the reviewer profile, complete skill bodies,

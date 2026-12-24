@@ -221,16 +221,22 @@ for (const writable of [true, false]) {
 }
 
 for (const failurePoint of ['shared skill', 'command'] as const) {
-  test(`core ${failurePoint} registration failure remains visible`, async () => {
+  test(`core ${failurePoint} registration failure remains visible and nothing stays registered`, async () => {
     const error = new Error(`core ${failurePoint} failure`);
     const host = registry(sourceSkills(), {
       addSkill(id) { if (failurePoint === 'shared skill' && id === auditID) throw error; },
       addCommand() { if (failurePoint === 'command') throw error; },
     });
     const { session, prompt } = promptRecorder();
-    await expect(plugin.setup(pluginContext(host, session).ctx)).rejects.toBe(error);
+    const owner = pluginContext(host, session);
+    await expect(plugin.setup(owner.ctx)).rejects.toBe(error);
+    // OpenCode closes the activation scope when setup fails, rolling back
+    // every registration; model that disposal before asserting nothing stays.
+    await owner.dispose();
     expect(host.commands.size).toBe(0);
-    if (failurePoint === 'shared skill') expect(host.skills.get(auditID)).toBeUndefined();
+    expect(host.skills.get(auditID)).toBeUndefined();
+    expect(host.agents.has('adversarial-auditor')).toBeFalse();
+    expect(host.hooks.size).toBe(0);
     expect(prompt).not.toHaveBeenCalled();
   });
 }
