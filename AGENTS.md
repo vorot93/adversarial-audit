@@ -19,7 +19,10 @@ optional and must resolve to that external directory if used.
 
 - Use the [README development commands](README.md#development). Keep package checks
   separate from the fast unit suite: they invoke Bun and tar, install production
-  dependencies, and need a populated dependency cache or registry access.
+  dependencies, and need a populated dependency cache or registry access. The
+  package test installs from the extracted manifest without a lockfile, so it
+  verifies fresh-consumer resolution, not the exact dependency versions the fast
+  suite and typecheck ran against; record which resolution a result covers.
 - Refresh dependency resolution once at task start, then keep it stable through
   verification. To refresh direct versions, use `bun add zod@latest yaml@latest` and
   `bun add -d @opencode/plugin@latest typescript@latest @types/bun@latest @types/json-schema@latest`.
@@ -187,6 +190,9 @@ including its expected configuration block; status lines alone cannot verify
 configuration. The checker rejects omitted, null, or blank shared-skill body/path
 expectations. Cover a string-form plugin entry with default options as well as
 configured slots with literal expected nested arrays, both alone and integrated.
+An integrated-run expectation must list both adapted skill IDs in `bodies` and
+`paths`, or `null` for verified absence: the checker validates only the IDs you
+list, and the shared skill's status lines do not prove their registration.
 Pin upstream paths, not just relative helper availability:
 the builder prompt resolves relative to the preserved brainstorming skill path.
 Remove any old result before launching so a skipped checker cannot pass on stale

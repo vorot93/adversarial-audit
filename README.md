@@ -70,6 +70,10 @@ OpenCode does not activate plugin dependencies automatically. The `::path:` targ
 selects the second package from this same Git repository. The packages load TypeScript
 directly through OpenCode's Bun runtime; installation requires no compilation.
 Keep Superpowers pinned to **7.1.0** for the supported authoring workflows.
+Both entries above track the default branch and resolve independently: a new
+commit landing between installs can pair a newer base with an older add-on.
+For a version-matched pair, pin both entries to the same revision, keeping the
+add-on's `::path:` suffix.
 
 ### Native reviewer access
 
@@ -103,7 +107,10 @@ those read prompts. Keep secrets out of scope. Read-only is not confidential:
 `webfetch` and `websearch` are outbound channels, so file contents, search
 results and glob output can leave through URLs and queries even when `*.env`
 reads ask first. For confidential targets, also deny `webfetch` and
-`websearch` on the reviewer.
+`websearch` on the reviewer. Those agent denies follow last-match-wins with
+session rules: a parent session that grants those tools to its children
+reopens the channels, and the guard checks tool identity, not resources. For
+strong confidentiality, restrict the parent session's grants as well.
 
 Shell asks for approval by default. For unattended evidence checks, allow only
 the required `shell` resources on this agent:
@@ -280,7 +287,11 @@ multiple explicit alternatives and every mandatory approaches discussion, includ
 one viable approach with reasons others were rejected. Outside the combined
 first-reply designs, ordinary single suggestions, open questions, and yes/no offers
 of recon, a throwaway spike or the visual companion are exempt. Comparing substantive
-alternatives or their trade-offs triggers review. Loading the skill for a plan
+alternatives or their trade-offs triggers review. The adaptation preserves upstream
+passages verbatim that also describe sketching choices, offering options with your
+pick, or side-by-side visual material; the inserted Question Review section is the
+operative gate for those presentations, so compliance depends on the writer applying
+it over that local upstream wording. Loading the skill for a plan
 audit does not add review to its execution-method menu. A question audit may run
 while a document or question audit is paused, with serialized calls and distinct
 sessions, budgets and reports. The writer retains every paused parent and resumes
