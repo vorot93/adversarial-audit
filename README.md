@@ -103,7 +103,10 @@ fetch pages and search the web. Use the actual absolute path for linked files
 and directories: directory checks are lexical. Restrict `external_directory`
 on the reviewer as needed. Native reads ask about `*.env` and `*.env.*` except
 `*.env.example`; search and shell have their own permissions and do not enforce
-those read prompts. Keep secrets out of scope. Read-only is not confidential:
+those read prompts. The evidence guard is the exception on its own path:
+`cat-file blob` rejects env-style basenames — anything matching `*.env` or
+`*.env.*`, case-insensitively, except `*.env.example` — mirroring the read
+asks. Keep secrets out of scope. Read-only is not confidential:
 `webfetch` and `websearch` are outbound channels, so file contents, search
 results and glob output can leave through URLs and queries even when `*.env`
 reads ask first. For confidential targets, also deny `webfetch` and
@@ -124,7 +127,9 @@ sha256sum -- *
 ```
 
 The guard limits `*` to one full object ID, `REV:PATH` or checksum basename,
-respectively. Git runs in the session directory. Checksums require the absolute
+respectively. Evidence paths accept only ASCII letters, digits, dot,
+underscore, hyphen and slash; names using other characters (such as `C++`)
+fail closed and surface as evidence gaps. Git runs in the session directory. Checksums require the absolute
 containing directory, and workdirs under `/dev`, `/proc` and `/sys` are
 rejected: those paths can block forever or read unintended streams, and
 evidence commands have no timeout. That rejection is lexical — the plugin does

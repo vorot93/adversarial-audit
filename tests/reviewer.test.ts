@@ -138,7 +138,8 @@ test('admits only evidence commands', async () => {
   const workdir = '/home/test/external-folder';
   const ids = ['aB01'.repeat(10), 'F'.repeat(64)];
   for (const command of [head, git + 'rev-parse --show-toplevel', git + 'cat-file blob HEAD:index.js',
-    git + 'cat-file blob HEAD:.env.example', git + 'cat-file blob HEAD:config/.env.example',
+    git + 'cat-file blob HEAD:.env.example', git + 'cat-file blob HEAD:notes.env.example',
+    git + 'cat-file blob HEAD:config/.env.example',
     ...ids.flatMap(hash => [git + `cat-file -t ${hash}`, git + `cat-file blob ${hash}:src/test_a-b.ts`]), sum]) {
     const fields = command === sum ? { workdir } : {};
     await host.before(event('shell', { command, ...fields }));
@@ -151,7 +152,8 @@ test('admits only evidence commands', async () => {
   for (const input of [null, [], {}, { command: 3 }, { command: sum }, { command: head, workdir },
     ...['', '.', 'a/b', '/a/../b', '/a/.', '/a\n', '/a b', '/dev', '/dev/zero', '/proc', '/proc/self/fd', '/sys']
       .map(workdir => ({ command: sum, workdir })),
-    ...['../a', 'a:2', '/a', 'a//b', './a', 'a/..', 'a/', '"a"', '€', '', '.env', '.env.local', 'config/.env', 'config/.env.production']
+    ...['../a', 'a:2', '/a', 'a//b', './a', 'a/..', 'a/', '"a"', '€', '', '.env', '.env.local', 'config/.env', 'config/.env.production',
+      'secrets.env', 'config/database.env', 'prod.env.local', 'a.ENV', 'x.EnV.backup']
       .map(path => ({ command: git + `cat-file blob HEAD:${path}` })),
     ...['cat-file -t HEAD', 'cat-file -t 1234', 'cat-file blob abc:f', 'cat-file blob main:f', 'status']
       .map(command => ({ command: git + command })),
