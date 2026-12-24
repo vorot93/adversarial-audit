@@ -193,7 +193,7 @@ test('writing-plans gates non-software work on a human plan-format decision befo
     expect(flat).toContain('The required plan format below assumes software deliverables: a Tech Stack, code files, typed interfaces and failing tests as code.');
     expect(flat).toContain('stop before drafting and ask your human partner how to structure the plan instead');
     expect(flat).toContain('Use their answer in place of the software template');
-    expect(flat).toContain('run self-review, the Adversarial Review stage and the Execution Handoff unchanged on the adapted format');
+    expect(flat).toContain('with their approval and review gates unchanged, checking against the agreed format instead of the software template');
   }
 });
 

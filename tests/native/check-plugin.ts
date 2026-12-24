@@ -73,7 +73,12 @@ export default {
         assert.deepEqual(await ctx.skill.list(), skills, `skill replay ${n + 1}`);
         assert.deepEqual(await ctx.command.list(), commands, `command replay ${n + 1}`);
       }
-      await writeFile(output, JSON.stringify({ ok: true, version: ctx.app.version, reloads: 3, reviewer, skills, commands }, null, 2));
+      // Persist only the listings the assertions cover: unrelated skills and
+      // commands stay in memory, keeping the verification artifact no more
+      // sensitive than its checks.
+      const coveredSkills = skills.data.filter(skill => Object.prototype.hasOwnProperty.call(expected.bodies, skill.id));
+      const coveredCommands = commands.data.filter(command => command.name === 'audit');
+      await writeFile(output, JSON.stringify({ ok: true, version: ctx.app.version, reloads: 3, reviewer, skills: { ...skills, data: coveredSkills }, commands: { ...commands, data: coveredCommands } }, null, 2));
     } catch (error) {
       await writeFile(output, JSON.stringify({ ok: false, error: String(error) }, null, 2));
       throw error;

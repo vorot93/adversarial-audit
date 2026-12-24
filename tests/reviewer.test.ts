@@ -106,7 +106,7 @@ test('preserves earlier collisions and leaves missing and primary launch errors 
 });
 
 for (const [domain, key] of [['agent', 'list'], ['agent', 'transform'], ['tool', 'hook'],
-  ['skill', 'transform'], ['command', 'transform']] as const) {
+  ['skill', 'transform'], ['command', 'transform'], ['session', 'prompt']] as const) {
   test(`fails visibly before registration without ${domain}.${key}`, async () => {
     const host = registry([]);
     const { ctx } = pluginContext(host, promptRecorder().session);

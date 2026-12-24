@@ -14,11 +14,12 @@ export default {
   async setup(ctx) {
     // Preflight every required capability so a missing host API fails before
     // any registration: a mid-setup failure would otherwise leave a partial,
-    // callable reviewer and guard behind.
+    // callable reviewer and guard behind, or a visible command that fails on
+    // first use.
     if (typeof ctx.skill?.transform !== 'function' || typeof ctx.command?.transform !== 'function'
       || typeof ctx.agent?.transform !== 'function' || typeof ctx.agent?.list !== 'function'
-      || typeof ctx.tool?.hook !== 'function') {
-      throw new Error('Adversarial Audit requires skill.transform, command.transform, agent.transform, agent.list and tool.hook');
+      || typeof ctx.tool?.hook !== 'function' || typeof ctx.session?.prompt !== 'function') {
+      throw new Error('Adversarial Audit requires skill.transform, command.transform, agent.transform, agent.list, tool.hook and session.prompt');
     }
     const options = parseOptions(ctx.options);
     const { name, description, body } = parseSkillFile(readFileSync(skillURL, 'utf8'));

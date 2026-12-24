@@ -133,15 +133,17 @@ test('the packages exclude each other, tests, and runtime host imports', async (
   }
 });
 
-test('the shipped README resolves every relative link inside the package', async () => {
-  const readme = await readFile(new URL('README.md', packed[0]!), 'utf8');
-  const targets = [...readme.matchAll(/\]\(([^)]+)\)/g)]
-    .map(match => match[1]!.trim().split('#')[0]!)
-    .filter(target => target !== '' && !/^[a-z][a-z0-9+.-]*:\/\//i.test(target));
-  expect(targets.length).toBeGreaterThan(3);
-  for (const target of targets) {
-    let missing = false;
-    await access(new URL(target, packed[0]!)).catch(() => { missing = true; });
-    expect(missing, `README link "${target}" must resolve inside the package or be absolute`).toBe(false);
+test('the shipped README and DESIGN resolve every relative link inside the package', async () => {
+  for (const document of ['README.md', 'DESIGN.md']) {
+    const text = await readFile(new URL(document, packed[0]!), 'utf8');
+    const targets = [...text.matchAll(/\]\(([^)]+)\)/g)]
+      .map(match => match[1]!.trim().split('#')[0]!)
+      .filter(target => target !== '' && !/^[a-z][a-z0-9+.-]*:\/\//i.test(target));
+    expect(targets.length).toBeGreaterThan(1);
+    for (const target of targets) {
+      let missing = false;
+      await access(new URL(target, packed[0]!)).catch(() => { missing = true; });
+      expect(missing, `${document} link "${target}" must resolve inside the package or be absolute`).toBe(false);
+    }
   }
 });

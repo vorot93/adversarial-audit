@@ -256,7 +256,7 @@ Host imports are type-only, avoiding a second runtime schema/client stack.
 
 Installation has no compiler or lifecycle-hook dependency. Besides simplifying
 distribution, this avoids the compiled host's npm Git-preparation failure. Keep
-host-version diagnostics and recovery instructions in [AGENTS.md](AGENTS.md).
+host-version diagnostics and recovery instructions in [AGENTS.md](https://github.com/vorot93/adversarial-audit/blob/main/AGENTS.md).
 
 ## What verification establishes
 

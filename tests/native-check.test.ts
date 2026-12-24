@@ -177,6 +177,17 @@ for (const [name, paths] of [
   });
 }
 
+test('the checker result carries only in-scope skills and commands', async () => {
+  const secret = 'UNRELATED-FIXTURE-CONTENT';
+  const skills = [...sources(), skillInfo('unrelated', `${secret}\n`)];
+  const result = await check(expectations, skills);
+  expect(result.error).toBeUndefined();
+  expect(result.result.ok).toBe(true);
+  expect(result.result.skills.data.some((skill: Skill.Info) => skill.id === 'unrelated')).toBe(false);
+  expect(JSON.stringify(result.result)).not.toContain(secret);
+  expect(result.result.commands.data).toEqual([{ name: 'audit' }]);
+});
+
 test('native checker rejects a path changed only during replay', async () => {
   const result = await check(expectations, sources(), skills => {
     skills[0] = { ...skills[0]!, path: '/changed/SKILL.md' as Skill.Info['path'] };

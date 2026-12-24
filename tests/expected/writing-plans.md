@@ -18,7 +18,7 @@ If the spec covers multiple independent subsystems, it should have been broken i
 
 ## Non-Software Plans
 
-The required plan format below assumes software deliverables: a Tech Stack, code files, typed interfaces and failing tests as code. If the design is not software — a talk, a business, a renovation — stop before drafting and ask your human partner how to structure the plan instead: which sections of the required format apply, and what a task and its verification look like for this work. Use their answer in place of the software template, keep the header's Goal, Architecture and Spec fields, and run self-review, the Adversarial Review stage and the Execution Handoff unchanged on the adapted format.
+The required plan format below assumes software deliverables: a Tech Stack, code files, typed interfaces and failing tests as code. If the design is not software — a talk, a business, a renovation — stop before drafting and ask your human partner how to structure the plan instead: which sections of the required format apply, and what a task and its verification look like for this work. Use their answer in place of the software template, keep the header's Goal, Architecture and Spec fields, and run self-review, the Adversarial Review stage and the Execution Handoff with their approval and review gates unchanged, checking against the agreed format instead of the software template.
 
 ## File Structure
 

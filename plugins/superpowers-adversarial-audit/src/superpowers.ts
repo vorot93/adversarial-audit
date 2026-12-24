@@ -16,7 +16,7 @@ export const supportedHashes: Record<SupportedSkill, { baseline: string; transfo
   },
   'writing-plans': {
     baseline: '288d019457dac86663279fc2f6f7b1213b639b23d7476ef30184b1fe0f89b0b4',
-    transformed: '8bb108d08c18336fcbc0652a538af97e314d0b414a8ab975cc418edb9c4626a7',
+    transformed: 'aa7f783387eca8a041ce609a8d942af655fec3a51782d214342b71d5c815ba5c',
   },
 };
 
@@ -246,7 +246,7 @@ const edits: Record<SupportedSkill, readonly (readonly [string, string])[]> = {
       'If the spec covers multiple independent subsystems, it should have been broken into sub-project specs during brainstorming. If it wasn\'t, suggest breaking this into separate plans \u2014 one per subsystem. Each plan should produce working, testable software on its own.',
       'If the spec covers multiple independent subsystems, it should have been broken into sub-project specs during brainstorming. If it wasn\'t, suggest breaking this into separate plans \u2014 one per subsystem. Each plan should produce working, testable software on its own.\n\n'
         + '## Non-Software Plans\n\n'
-        + 'The required plan format below assumes software deliverables: a Tech Stack, code files, typed interfaces and failing tests as code. If the design is not software \u2014 a talk, a business, a renovation \u2014 stop before drafting and ask your human partner how to structure the plan instead: which sections of the required format apply, and what a task and its verification look like for this work. Use their answer in place of the software template, keep the header\'s Goal, Architecture and Spec fields, and run self-review, the Adversarial Review stage and the Execution Handoff unchanged on the adapted format.',
+        + 'The required plan format below assumes software deliverables: a Tech Stack, code files, typed interfaces and failing tests as code. If the design is not software \u2014 a talk, a business, a renovation \u2014 stop before drafting and ask your human partner how to structure the plan instead: which sections of the required format apply, and what a task and its verification look like for this work. Use their answer in place of the software template, keep the header\'s Goal, Architecture and Spec fields, and run self-review, the Adversarial Review stage and the Execution Handoff with their approval and review gates unchanged, checking against the agreed format instead of the software template.',
     ],
     [
       '**Every plan MUST start with this header:**',
