@@ -387,7 +387,8 @@ planning once the human approves the current written design.
 <HARD-GATE>
 Nothing gets built until your human partner approves the design: the
 change itself when you showed it whole, the short design doc for a small
-change, the full one for a project.
+change, the full one for a project. The direct builds and other
+exemptions scoped below are the only work that skips this approval.
 Building includes writing product code, scaffolding, installing
 dependencies, creating projects, and invoking an implementation skill.
 Reading and exploring are fine.

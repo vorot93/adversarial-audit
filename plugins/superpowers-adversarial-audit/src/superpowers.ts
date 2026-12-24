@@ -12,11 +12,11 @@ export interface SkillAdaptation {
 export const supportedHashes: Record<SupportedSkill, { baseline: string; transformed: string }> = {
   brainstorming: {
     baseline: '1ac507da18e21e32f77f54956ff67c698efa9a309b3475d2b9635d4ea3084758',
-    transformed: 'c67477634f804a4749154ec7408998dcca187485c7074d374b9312eab3f15b61',
+    transformed: '6e63f15066f26c41b7fba4174096318f27b84e019c78768a770224e6a8d69e5b',
   },
   'writing-plans': {
     baseline: '288d019457dac86663279fc2f6f7b1213b639b23d7476ef30184b1fe0f89b0b4',
-    transformed: 'b026906a79393ece93a9055e12e5c57b6f4b00f2008773d995b6e69b87a42ef3',
+    transformed: '8bb108d08c18336fcbc0652a538af97e314d0b414a8ab975cc418edb9c4626a7',
   },
 };
 
@@ -152,6 +152,15 @@ const edits: Record<SupportedSkill, readonly (readonly [string, string])[]> = {
       'Ordinarily present approaches separately first. Use First-Reply Review for both shortcuts: nothing open with one viable approach, or a proposed default beside a question.',
     ],
     [
+      'Nothing gets built until your human partner approves the design: the\n'
+        + 'change itself when you showed it whole, the short design doc for a small\n'
+        + 'change, the full one for a project.',
+      'Nothing gets built until your human partner approves the design: the\n'
+        + 'change itself when you showed it whole, the short design doc for a small\n'
+        + 'change, the full one for a project. The direct builds and other\n'
+        + 'exemptions scoped below are the only work that skips this approval.',
+    ],
+    [
       'If it grows mid-task, stop, say so, and step up a size.',
       'If it grows mid-task, stop, say so, and step up a size.\n'
         + 'If a short design becomes project-sized, write the full design, complete its\n'
@@ -240,8 +249,12 @@ const edits: Record<SupportedSkill, readonly (readonly [string, string])[]> = {
         + 'The required plan format below assumes software deliverables: a Tech Stack, code files, typed interfaces and failing tests as code. If the design is not software \u2014 a talk, a business, a renovation \u2014 stop before drafting and ask your human partner how to structure the plan instead: which sections of the required format apply, and what a task and its verification look like for this work. Use their answer in place of the software template, keep the header\'s Goal, Architecture and Spec fields, and run self-review, the Adversarial Review stage and the Execution Handoff unchanged on the adapted format.',
     ],
     [
+      '**Every plan MUST start with this header:**',
+      '**Every software plan MUST start with this header; a non-software plan follows the human\'s plan-format decision from Non-Software Plans instead:**',
+    ],
+    [
       'If you find issues, fix them inline. No need to re-review — just fix and move on. If you find a spec requirement with no task, add the task.',
-      'If you find issues, fix them inline. If you find a spec requirement with no task, add the task. Then complete the Adversarial Review stage below.',
+      'If you find issues, fix them inline. If you find a spec requirement with no task, add the task. Whether or not you found issues, complete the Adversarial Review stage below.',
     ],
     [
       '## Execution Handoff',

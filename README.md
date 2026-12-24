@@ -127,9 +127,12 @@ The guard limits `*` to one full object ID, `REV:PATH` or checksum basename,
 respectively. Git runs in the session directory. Checksums require the absolute
 containing directory, and workdirs under `/dev`, `/proc` and `/sys` are
 rejected: those paths can block forever or read unintended streams, and
-evidence commands have no timeout. A special file in an ordinary directory can
-still stall an evidence command — interrupt it. Unsupported paths, refusals
-and unavailable approvals
+evidence commands have no timeout. That rejection is lexical — the plugin does
+not resolve links, so a workdir that is a symlink into those trees still
+passes, and OpenCode backgrounds a stalled foreground command rather than
+killing it. A special file in an ordinary directory can also stall an evidence
+command: interrupt stalled runs and keep untrusted symlinks out of evidence
+paths. Unsupported paths, refusals and unavailable approvals
 can leave evidence gaps. The guard blocks writes, delegation, indirect tools
 and other commands even with broader grants. It trusts OpenCode, installed
 plugins, the operator and executable environment; it provides no OS sandbox.
@@ -376,7 +379,11 @@ The complete workflow and report templates live in the
 
 Auditors are ordinary OpenCode sessions. They receive context added to all sessions
 by the host, project instructions or other plugins such as Ponytail. This plugin
-does not filter that context. Auditor searches have surfaced earlier report or
+does not filter that context. Reading target files can also promote nested
+project instruction files (such as subdirectory `AGENTS.md` or `CLAUDE.md`)
+into the reviewer's session through OpenCode's read-time instruction
+discovery, mid-review; root instructions are already present at session start.
+Auditor searches have surfaced earlier report or
 transcript excerpts despite scope instructions.
 
 **Verification limits (OpenCode 2.6.7):** the native and live checks below

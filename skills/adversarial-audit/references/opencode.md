@@ -40,11 +40,12 @@ For follow-ups supply the same agent, explicit model and returned `sessionID`.
 Supply actual absolute paths for linked artifacts and the intended repository
 root and full commit ID for revision claims. For a repository target, also
 supply that revision's complete path inventory from
-`git --no-replace-objects ls-tree -r --name-only <full commit>` in your own
-session: replacement objects substitute the inventory just as they substitute
-blob reads, and the reviewer's evidence commands cannot enumerate a tree, so
-its coverage boundaries come from you. The reviewer can read and search
-directly. Its Git and checksum commands can wait for native approval.
+`git --no-pager --no-lazy-fetch --no-replace-objects ls-tree -r --name-only <full commit>`
+in your own session: replacement objects substitute the inventory just as they
+substitute blob reads, a lazy fetch must not fill a partial clone while the
+boundary is built, and the reviewer's evidence commands cannot enumerate a
+tree, so its coverage boundaries come from you. The reviewer can read and
+search directly. Its Git and checksum commands can wait for native approval.
 
 Dispatch returns immediately with a `sessionID`. Record it with the pending
 round. Wait for a native `background-result` completion notice for that session.

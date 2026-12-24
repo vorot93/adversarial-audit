@@ -103,7 +103,11 @@ test('normalizes slots without spending shared backups', () => {
 test('points to the repeated candidate within its slot', () => {
   const result = parseOptions({ reviewers: { 'a/w': ['b/r', ['b/r', 'c/r', 'b/r']] } });
   expect(result.ok).toBe(false);
-  if (!result.ok) expect(result.message).toContain('reviewers.a/w.1.2: reviewer "b/r" is listed more than once');
+  if (!result.ok) {
+    expect(result.message).toContain('reviewers.a/w.1.0: reviewer "b/r" is listed more than once');
+    expect(result.message).toContain('reviewers.a/w.1.2: reviewer "b/r" is listed more than once');
+    expect(result.message).not.toContain('reviewers.a/w.1.1:');
+  }
 });
 
 for (const slot of [[], [['b/r']], ['b/r', 1], [null], ['b/'], ['b/r#'], ['b/r#x#y'], ['b/r#x\u00a0'], ['b/r#high', 'b/r#high']]) {

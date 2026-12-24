@@ -121,7 +121,7 @@ test('preserves direct tasks, shown edits, explicit skip, authorized spikes and 
     ['If they tell you instead', "That's the whole message."],
     ['**Spike to feel things out.**', '## Play It Back'],
     ['| Size | The design doc |', 'Short or full,'],
-    ['<HARD-GATE>', 'Two exceptions.'],
+    ['Building includes writing product code', 'Two exceptions.'],
     ['If they opted out of the questions', 'After the design doc is approved'],
   ]) {
     const from = original.indexOf(start!);
@@ -166,8 +166,22 @@ test('brainstorming loads question review before even a single mandatory approac
 
 test('plan self-review fixes missing tasks before audit dispatch', () => {
   const content = adaptSkill('writing-plans', fixture('writing-plans')).content;
-  expect(content).toContain('If you find issues, fix them inline. If you find a spec requirement with no task, add the task. Then complete the Adversarial Review stage below.');
+  expect(content).toContain('If you find issues, fix them inline. If you find a spec requirement with no task, add the task. Whether or not you found issues, complete the Adversarial Review stage below.');
   expect(content).toContain('relevant decisions, and known drafting models.');
+});
+
+test('the software plan header is conditional on the human format decision', () => {
+  for (const content of [expected('writing-plans'), adaptSkill('writing-plans', fixture('writing-plans')).content]) {
+    expect(content).not.toContain('Every plan MUST start with this header:');
+    expect(content).toContain('**Every software plan MUST start with this header; a non-software plan follows the human\'s plan-format decision from Non-Software Plans instead:**');
+  }
+});
+
+test('the build gate lead names the direct-build exemptions it carves out', () => {
+  for (const content of [expected('brainstorming'), adaptSkill('brainstorming', fixture('brainstorming')).content]) {
+    const flat = content.replace(/\s+/g, ' ');
+    expect(flat).toContain('The direct builds and other exemptions scoped below are the only work that skips this approval.');
+  }
 });
 
 test('writing-plans gates non-software work on a human plan-format decision before drafting', () => {

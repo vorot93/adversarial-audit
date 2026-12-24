@@ -16,12 +16,21 @@ const wrapString = (value: unknown) => typeof value === 'string' ? [value] : val
 
 // Each slot gets its own priority list, even when slots share a backup.
 const slot = z.preprocess(wrapString, z.array(reviewer).min(1)).superRefine((candidates, ctx) => {
-  const seen = new Set<string>();
+  const seen = new Map<string, number>();
+  const reported = new Set<string>();
   candidates.forEach((candidate, index) => {
-    if (seen.has(candidate)) {
-      ctx.addIssue({ code: 'custom', path: [index], message: `reviewer "${candidate}" is listed more than once` });
+    const first = seen.get(candidate);
+    if (first === undefined) {
+      seen.set(candidate, index);
+      return;
     }
-    seen.add(candidate);
+    // Point at the first listing and at every repeat so diagnostics carry
+    // both positions.
+    if (!reported.has(candidate)) {
+      reported.add(candidate);
+      ctx.addIssue({ code: 'custom', path: [first], message: `reviewer "${candidate}" is listed more than once` });
+    }
+    ctx.addIssue({ code: 'custom', path: [index], message: `reviewer "${candidate}" is listed more than once` });
   });
 });
 const chain = z.preprocess(wrapString, z.array(slot).min(1));

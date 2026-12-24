@@ -51,7 +51,7 @@ independently testable deliverable.
 
 ## Plan Document Header
 
-**Every plan MUST start with this header:**
+**Every software plan MUST start with this header; a non-software plan follows the human's plan-format decision from Non-Software Plans instead:**
 
 ```markdown
 # [Feature Name] Implementation Plan
@@ -174,7 +174,7 @@ After writing the complete plan, look at the spec with fresh eyes and check the 
 
 **5. Proportion:** Compare the plan's length to the spec's. A plan several times longer than the spec it implements is a transcript of the program, not a plan. If code blocks are most of the document, replace bodies with signatures, test names and assertions, and check that each step is still unambiguous.
 
-If you find issues, fix them inline. If you find a spec requirement with no task, add the task. Then complete the Adversarial Review stage below.
+If you find issues, fix them inline. If you find a spec requirement with no task, add the task. Whether or not you found issues, complete the Adversarial Review stage below.
 
 ## Adversarial Review
 
